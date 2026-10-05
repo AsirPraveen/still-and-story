@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Security for a site with no backend: the public can read content, create enquiries and
+// heart photos in a gallery they hold the secret link to. Everything else is admin-only.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // >>> Put the photographer's Google account email(s) here, lowercase. <<<
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['owner@example.com'];
+    }
+
+    // Public website content
+    match /site/{doc}             { allow read: if true; allow write: if isAdmin(); }
+    match /albums/{id}            { allow read: if true; allow write: if isAdmin(); }
+    match /films/{id}             { allow read: if true; allow write: if isAdmin(); }
+    match /testimonials/{id}      { allow read: if true; allow write: if isAdmin(); }
+    match /services/{id}          { allow read: if true; allow write: if isAdmin(); }
+    match /blockedDates/{date}    { allow read: if true; allow write: if isAdmin(); }
+
+    // Enquiry form: anyone may create one well-formed enquiry; only the admin can read them.
+    match /inquiries/{id} {
+      function s(field, max) {
+        return request.resource.data[field] is string && request.resource.data[field].size() <= max;
+      }
+      allow create: if request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'shootType', 'date', 'location', 'budget', 'message', 'status', 'createdAt'])
+        && s('name', 120) && request.resource.data.name.size() > 0
+        && s('phone', 40) && s('email', 200) && s('shootType', 80)
+        && s('date', 20) && s('location', 200) && s('budget', 60) && s('message', 2000)
+        && request.resource.data.status == 'New'
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Client galleries: fetch by exact secret ID only (no listing). Clients may change favourites, nothing else.
+    match /galleries/{id} {
+      allow get: if true;
+      allow list, create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favourites'])
+        && request.resource.data.favourites is list
+        && request.resource.data.favourites.size() <= 2000
+      );
+    }
+
+    // Deploy hook and other private settings
+    match /private/{doc} { allow read, write: if isAdmin(); }
+  }
+}
