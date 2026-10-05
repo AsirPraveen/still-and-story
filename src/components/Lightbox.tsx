@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Photo } from "@/content/types";
 import { imgUrl, srcSet } from "@/lib/img";
+import { EVENTS, track } from "@/lib/track";
 
 type Props = {
   photos: Photo[];
@@ -11,11 +12,32 @@ type Props = {
   place: string;
   onClose: () => void;
   onIndex: (i: number) => void;
+  /** Show a Share button (public albums only, never private client galleries). */
+  shareable?: boolean;
 };
 
-export default function Lightbox({ photos, index, title, place, onClose, onIndex }: Props) {
+export default function Lightbox({ photos, index, title, place, onClose, onIndex, shareable }: Props) {
   const photo = photos[index];
   const [exif, setExif] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const share = async () => {
+    const url = window.location.href; // the album keeps ?photo=N in the address bar
+    track(EVENTS.photoShare, { title });
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: `${title} — frame ${index + 1}`, url });
+      } catch {} // dismissed
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy this link", url); // clipboard blocked (permissions, insecure context)
+    }
+  };
   const startX = useRef<number | null>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
@@ -76,6 +98,11 @@ export default function Lightbox({ photos, index, title, place, onClose, onIndex
           {photo.exif && (
             <button type="button" className="label hover:!text-paper" onClick={() => setExif((v) => !v)} aria-pressed={exif}>
               Behind the frame (i)
+            </button>
+          )}
+          {shareable && (
+            <button type="button" className="label hover:!text-paper" onClick={share}>
+              {copied ? "Link copied" : "Share"}
             </button>
           )}
           <button ref={closeBtn} type="button" className="label !text-paper" onClick={onClose}>

@@ -4,6 +4,7 @@ import Intro from "@/components/Intro";
 import Nav from "@/components/Nav";
 import FrameCounter from "@/components/FrameCounter";
 import MobileBar from "@/components/MobileBar";
+import Analytics from "@/components/Analytics";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { settings } = await getContent();
@@ -31,6 +32,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <FrameCounter />
       <MobileBar phone={settings.phone} />
       <Motion accent={settings.accent} />
+      <Analytics />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

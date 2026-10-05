@@ -92,3 +92,31 @@ export async function photoFromUrl(url: string): Promise<Photo> {
   await im.decode();
   return { src: url, width: im.naturalWidth, height: im.naturalHeight, alt: "" };
 }
+
+const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
+const VIDEO_MAX_MB = 100; // Cloudinary free plan's per-video limit
+
+export const videoUploadsEnabled = Boolean(CLOUD && PRESET);
+
+/** Upload a showreel to Cloudinary; returns its public ID (delivered with f_auto,q_auto). */
+export async function uploadVideo(file: File, folder: string, onProgress?: (pct: number) => void): Promise<string> {
+  if (!videoUploadsEnabled) throw new Error("Video uploads need Cloudinary set up — paste a video URL instead.");
+  if (!VIDEO_TYPES.includes(file.type)) throw new Error("Use an MP4, MOV or WebM video");
+  if (file.size > VIDEO_MAX_MB * 1024 * 1024) throw new Error(`Videos must be under ${VIDEO_MAX_MB} MB — export a shorter or smaller cut`);
+  const fd = new FormData();
+  fd.append("file", file);
+  fd.append("upload_preset", PRESET!);
+  fd.append("folder", folder);
+  // XHR (not fetch) so a 50 MB upload can show progress.
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `https://api.cloudinary.com/v1_1/${CLOUD}/video/upload`);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) resolve((JSON.parse(xhr.responseText) as { public_id: string }).public_id);
+      else reject(new Error(`Upload failed (${xhr.status})`));
+    };
+    xhr.onerror = () => reject(new Error("Upload failed — check the connection"));
+    xhr.send(fd);
+  });
+}

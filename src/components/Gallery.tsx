@@ -1,14 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Album } from "@/content/types";
 import Img from "./Img";
 import Lightbox from "./Lightbox";
+import { EVENTS, track } from "@/lib/track";
 
 // Album body: an editorial rhythm of wide and paired frames, opening into the lightbox.
 export default function Gallery({ album }: { album: Album }) {
   const [open, setOpen] = useState<number | null>(null);
   const photos = album.photos;
+
+  // Shareable links: /work/<album>/?photo=7 opens straight onto that frame.
+  useEffect(() => {
+    const n = Number(new URLSearchParams(window.location.search).get("photo"));
+    if (!Number.isInteger(n) || n < 1 || n > photos.length) return;
+    const raf = requestAnimationFrame(() => setOpen(n - 1));
+    return () => cancelAnimationFrame(raf);
+  }, [photos.length]);
+
+  // Keep the address bar in step with the open photo, without adding history entries.
+  // Untouched until a photo has opened, so an incoming ?photo=N link isn't stripped on load.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (open === null && !opened.current) return;
+    opened.current = true;
+    const url = new URL(window.location.href);
+    if (open === null) url.searchParams.delete("photo");
+    else url.searchParams.set("photo", String(open + 1));
+    window.history.replaceState(window.history.state, "", url);
+  }, [open]);
 
   // Rhythm: one wide frame, then a pair, repeating.
   const rows: number[][] = [];
@@ -34,7 +55,10 @@ export default function Gallery({ album }: { album: Album }) {
                   key={i}
                   type="button"
                   data-reveal
-                  onClick={() => setOpen(i)}
+                  onClick={() => {
+                    setOpen(i);
+                    track(EVENTS.lightboxOpen, { album: album.slug });
+                  }}
                   className={`group relative block overflow-hidden bg-ink-2 ${k === 1 ? "md:mt-24" : ""}`}
                   aria-label={`Open photo ${i + 1}`}
                   style={{ aspectRatio: `${p.width} / ${p.height}` }}
@@ -52,7 +76,7 @@ export default function Gallery({ album }: { album: Album }) {
         ))}
       </div>
       {open !== null && (
-        <Lightbox photos={photos} index={open} title={album.title} place={`${album.place} · ${album.date}`} onClose={() => setOpen(null)} onIndex={setOpen} />
+        <Lightbox photos={photos} index={open} title={album.title} place={`${album.place} · ${album.date}`} onClose={() => setOpen(null)} onIndex={setOpen} shareable />
       )}
     </>
   );

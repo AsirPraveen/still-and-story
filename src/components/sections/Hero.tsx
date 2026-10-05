@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Settings } from "@/content/types";
 import Img from "@/components/Img";
+import { imgUrl, videoUrl } from "@/lib/img";
 import PlayPause from "@/components/PlayPause";
 import { useAutoplay } from "@/lib/useReducedMotion";
 
@@ -31,12 +32,18 @@ export default function Hero({ settings }: { settings: Settings }) {
           <video
             ref={video}
             className="h-full w-full object-cover"
-            src={settings.heroVideo}
+            poster={slides[0] ? imgUrl(slides[0], 1600) : undefined}
             autoPlay={playing}
             muted
             loop
             playsInline
-          />
+            preload="metadata"
+            aria-label="Showreel"
+          >
+            {/* Phones get the vertical cut when there is one; <source media> picks per screen. */}
+            {settings.heroVideoMobile && <source media="(max-width: 767px)" src={videoUrl(settings.heroVideoMobile, 900)} />}
+            <source src={videoUrl(settings.heroVideo, 1920)} />
+          </video>
         ) : (
           slides.map((s, n) => (
             <div

@@ -61,10 +61,10 @@ The rules only check that an enquiry is well-formed. App Check also proves the r
 1. Sign up at [cloudinary.com](https://cloudinary.com) (free).
 2. **Settings → Upload → Add upload preset**: Signing mode **Unsigned**, Folder `still-and-story`. Turn on *Use filename* and *Unique filename*.
 3. **Lock the preset down.** An unsigned preset name ends up in the site's JavaScript, so anyone who finds it could upload with it. In the same preset:
-   - **Allowed formats:** `jpg, png, webp`
+   - **Allowed formats:** `jpg, png, webp, mp4, mov, webm` (the videos are for the homepage showreel)
    - **Incoming transformation:** `c_limit,w_3000,h_3000`, so nothing larger than 3000 px is ever stored (the admin already resizes to 2560 px before uploading)
    - **Overwrite:** off, so nobody can replace an existing photo
-   - **Settings → Security → Restricted media types:** tick *Raw* and *Video* uploads off
+   - **Settings → Security → Restricted media types:** block *Raw* uploads (keep images and video)
    - Optionally, turn on **Moderation → Manual** so you approve anything unexpected
    Cloudinary emails you when you near the free limits. Fully closing this gap needs signed uploads, which requires a small server function; that's not worth it at this scale.
 4. Put the cloud name and preset name in `.env.local`.
@@ -74,6 +74,16 @@ Uploads are resized in the browser to 2560 px before sending, and camera EXIF (c
 ## 4. Enquiry emails
 
 Get a free access key at [web3forms.com](https://web3forms.com) using the photographer's email, and set `NEXT_PUBLIC_WEB3FORMS_KEY`. Every enquiry is saved to the admin inbox **and** emailed. With no Firebase and no key, the form opens WhatsApp with the details prefilled instead.
+
+## 4b. Analytics (optional, free)
+
+Business events are already wired: WhatsApp clicks, Book-a-date clicks, enquiries sent (with shoot type), quote estimator used and sent, film plays, lightbox opens, photo shares, and visitors picking an already-booked date.
+
+1. Create a free account at [cloud.umami.is](https://cloud.umami.is), add the website, copy its **Website ID**.
+2. Set `NEXT_PUBLIC_UMAMI_WEBSITE_ID` (Cloudflare env) and redeploy. Umami is cookieless, so no consent banner is needed.
+3. In Umami → **Events** you'll see each event with its details. A month in, share the numbers with the client, e.g. "42 WhatsApp clicks, 11 enquiries".
+
+Prefer Google Analytics? Set `NEXT_PUBLIC_GA_ID` instead (needs a cookie notice).
 
 ## 5. Deploy on Cloudflare Pages
 
@@ -86,6 +96,13 @@ Get a free access key at [web3forms.com](https://web3forms.com) using the photog
 7. Update **Settings → Website address** in the admin to the real domain and press Publish (this fixes sitemap and share-card URLs).
 
 `public/_headers` sets security headers, `noindex` on `/admin` and `/gallery`, and long caching for static assets.
+
+## 5b. For the photographer
+
+- **Showreel:** Admin → Settings → Homepage → *Showreel*. Upload a 10–20 s silent MP4 (under 100 MB; Cloudinary compresses it). Add the optional vertical 9:16 cut so phones don't crop it. With no video, the photo slideshow plays.
+- **Install the admin on his phone:** open `yoursite.com/admin` → Chrome menu → *Add to Home screen* (Android) or Share → *Add to Home Screen* (iPhone). It opens full-screen like an app, with shortcuts to Enquiries and New gallery.
+- **Publishing:** the header shows how many saved changes aren't live yet ("3 changes not live yet"); pressing *Publish 3* rebuilds the site in 1–2 minutes. Enquiries, client galleries and availability never need publishing.
+- **Sharing a photo:** in any album, open a photo and tap *Share*. The link opens straight onto that frame.
 
 ## 6. Launch checklist
 

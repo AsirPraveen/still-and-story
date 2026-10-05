@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { EVENTS, track } from "@/lib/track";
 
 const LINKS = [
   { href: "/#work", label: "Work" },
@@ -52,6 +53,7 @@ export default function Nav({ name, announcement }: { name: string; announcement
           <div className="flex items-center gap-3">
             <Link
               href="/#enquire"
+              onClick={() => track(EVENTS.bookClick, { from: "nav" })}
               className="label hidden rounded-full border border-paper/40 px-5 py-2.5 !text-paper transition-colors hover:border-paper md:inline-block"
             >
               Book a date

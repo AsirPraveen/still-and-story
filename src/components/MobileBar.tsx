@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { EVENTS, track } from "@/lib/track";
 import { whatsappLink, enquiryText } from "@/lib/enquiry";
 
 // Thumb-reach actions on phones: most enquiries start here.
@@ -9,11 +12,12 @@ export default function MobileBar({ phone }: { phone: string }) {
         href={whatsappLink(phone, enquiryText({}))}
         target="_blank"
         rel="noopener"
+        onClick={() => track(EVENTS.whatsapp, { from: "mobile-bar" })}
         className="label flex h-12 items-center justify-center rounded-full border border-paper/20 bg-ink/80 !text-paper backdrop-blur-md"
       >
         WhatsApp
       </a>
-      <Link href="/#enquire" className="label flex h-12 items-center justify-center rounded-full bg-accent !text-ink">
+      <Link href="/#enquire" onClick={() => track(EVENTS.bookClick, { from: "mobile-bar" })} className="label flex h-12 items-center justify-center rounded-full bg-accent !text-ink">
         Book a date
       </Link>
     </div>

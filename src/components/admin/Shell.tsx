@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signInWithRedirect, signOut, type User } from "firebase/auth";
 import { ADMIN_EMAILS, firebaseEnabled } from "@/lib/env";
 import { getAuthClient } from "@/lib/firebase-auth";
-import { publishSite } from "@/lib/admin-db";
+import { publishSite, watchPublishState, type PrivateConfig } from "@/lib/admin-db";
 import { Button, ToastProvider, useToast } from "./ui";
 
 const EMULATORS = process.env.NEXT_PUBLIC_USE_EMULATORS === "true";
@@ -34,23 +34,38 @@ function Centered({ children }: { children: React.ReactNode }) {
 function PublishButton() {
   const toast = useToast();
   const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<PrivateConfig | null>(null);
+
+  // Live count of saved edits that aren't on the public site yet.
+  useEffect(() => watchPublishState(setState), []);
+  const pending = state?.pendingEdits ?? 0;
+
   return (
-    <Button
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        try {
-          const r = await publishSite();
-          toast(r === "sent" ? "Publishing — the live site updates in 1–2 minutes" : "Add the deploy hook in Settings first", r === "sent" ? "ok" : "error");
-        } catch (e) {
-          toast((e as Error).message, "error");
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      {busy ? "Publishing…" : "Publish site"}
-    </Button>
+    <div className="flex items-center gap-3">
+      {state && (
+        <span className={`hidden items-center gap-2 text-xs sm:flex ${pending ? "text-accent" : "text-smoke"}`} role="status">
+          <span className={`h-2 w-2 rounded-full ${pending ? "animate-pulse bg-accent" : "bg-emerald-400/70"}`} />
+          {pending ? `${pending} change${pending === 1 ? "" : "s"} not live yet` : "Everything is live"}
+        </span>
+      )}
+      <Button
+        kind={pending ? "primary" : "ghost"}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          try {
+            const r = await publishSite();
+            toast(r === "sent" ? "Publishing — the live site updates in 1–2 minutes" : "Add the deploy hook in Settings first", r === "sent" ? "ok" : "error");
+          } catch (e) {
+            toast((e as Error).message, "error");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {busy ? "Publishing…" : pending ? `Publish ${pending}` : "Publish site"}
+      </Button>
+    </div>
   );
 }
 

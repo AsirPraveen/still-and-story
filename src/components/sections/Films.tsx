@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Film } from "@/content/types";
 import Img from "@/components/Img";
 import { youtubeId } from "@/lib/format";
+import { EVENTS, track } from "@/lib/track";
 
 function useTimecode(running: boolean) {
   const [f, setF] = useState(0);
@@ -53,7 +54,10 @@ export default function Films({ films }: { films: Film[] }) {
               allowFullScreen
             />
           ) : (
-            <button type="button" className="group absolute inset-0 block h-full w-full text-left" onClick={() => setPlaying(true)} aria-label={`Play ${film.title}`}>
+            <button type="button" className="group absolute inset-0 block h-full w-full text-left" onClick={() => {
+                setPlaying(true);
+                track(EVENTS.filmPlay, { film: film.title });
+              }} aria-label={`Play ${film.title}`}>
               <Img key={film.poster.src} photo={film.poster} sizes="100vw" className="h-full w-full object-cover transition-transform duration-[1600ms] ease-expo group-hover:scale-[1.03]" />
               <div className="absolute inset-0 bg-ink/30" />
               <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-paper/60 backdrop-blur-sm transition-transform duration-500 ease-expo group-hover:scale-110 md:h-24 md:w-24">

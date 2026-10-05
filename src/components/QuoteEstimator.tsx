@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Service } from "@/content/types";
 import { inr } from "@/lib/format";
+import { EVENTS, track } from "@/lib/track";
 
 export type Prefill = { shootType: string; message: string };
 
@@ -23,7 +24,16 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
   const addOnTotal = s.addOns.filter((a) => picked.includes(a.name)).reduce((t, a) => t + a.price, 0);
   const total = s.basePrice + extraHours * s.extraHourPrice + addOnTotal;
 
+  // Count a visitor as having used the estimator once, on their first change.
+  const used = useRef(false);
+  const touched = () => {
+    if (used.current) return;
+    used.current = true;
+    track(EVENTS.estimateUsed);
+  };
+
   const send = () => {
+    track(EVENTS.estimateSent, { service: s.name, total });
     const lines = [
       `Estimate from the website: ${s.name}, ${hours} hours`,
       picked.length ? `Add-ons: ${picked.join(", ")}` : "",
@@ -56,7 +66,10 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
               type="button"
               role="radio"
               aria-checked={i === si}
-              onClick={() => choose(i)}
+              onClick={() => {
+                touched();
+                choose(i);
+              }}
               className={`rounded-full border px-4 py-2 text-sm transition-colors ${i === si ? "border-accent bg-accent text-ink" : "border-line text-paper/80 hover:border-paper/40"}`}
             >
               {x.name}
@@ -74,7 +87,10 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
             min={Math.max(1, s.baseHours - 1)}
             max={s.baseHours + 6}
             value={hours}
-            onChange={(e) => setHours(Number(e.target.value))}
+            onChange={(e) => {
+              touched();
+              setHours(Number(e.target.value));
+            }}
             className="mt-3 w-full accent-[var(--accent)]"
           />
           <span className="label mt-1 block !text-[10px]">
@@ -90,7 +106,10 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
                 <input
                   type="checkbox"
                   checked={picked.includes(a.name)}
-                  onChange={(e) => setPicked((p) => (e.target.checked ? [...p, a.name] : p.filter((n) => n !== a.name)))}
+                  onChange={(e) => {
+                    touched();
+                    setPicked((p) => (e.target.checked ? [...p, a.name] : p.filter((n) => n !== a.name)));
+                  }}
                   className="accent-[var(--accent)]"
                 />
                 {a.name}

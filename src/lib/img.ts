@@ -43,3 +43,9 @@ export function placeholderUrl(photo: Photo): string | null {
   if (photo.src.startsWith("http") || photo.src.startsWith("/") || photo.src.startsWith("data:")) return null;
   return `https://res.cloudinary.com/${CLOUD}/image/upload/f_auto,q_1,w_32,e_blur:400/${photo.src}`;
 }
+
+/** Showreel URL: Cloudinary video public IDs get auto format/quality at the given width; URLs pass through. */
+export function videoUrl(src: string, width: number): string {
+  if (!src || src.startsWith("http") || src.startsWith("/") || src.startsWith("data:")) return src;
+  return `https://res.cloudinary.com/${CLOUD}/video/upload/f_auto,q_auto,c_limit,w_${width}/${src}`;
+}

@@ -6,6 +6,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  increment,
+  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -17,8 +19,24 @@ import { getDb } from "./firebase";
 import { blockedDates as starterBlocked, localContent } from "@/content/site";
 import type { Settings } from "@/content/types";
 
-// Firestore rejects `undefined`; JSON round-trip drops those keys.
-const clean = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+// Firestore rejects `undefined`: drop those keys from plain objects and arrays, but leave
+// Firestore values (serverTimestamp(), increment(), Timestamps) untouched.
+function clean<T>(v: T): T {
+  if (Array.isArray(v)) return v.filter((x) => x !== undefined).map(clean) as T;
+  if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+    return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x)])) as T;
+  }
+  return v;
+}
+
+// Collections that only reach the live site after Publish (everything else is live instantly).
+const PUBLISHED = new Set(["site", "albums", "films", "testimonials", "services"]);
+
+/** Count an edit that is waiting for Publish (drives the "changes not live" badge). */
+async function markEdited(name: string) {
+  if (!PUBLISHED.has(name)) return;
+  await setDoc(doc(getDb(), "private", "config"), { pendingEdits: increment(1), lastEditAt: serverTimestamp() }, { merge: true });
+}
 
 export type WithId<T> = T & { id: string };
 
@@ -42,14 +60,17 @@ export async function saveOne(name: string, id: string, data: object) {
   const { id: _drop, ...rest } = data as { id?: string };
   void _drop;
   await setDoc(doc(getDb(), name, id), clean(rest));
+  await markEdited(name);
 }
 
 export async function patchOne(name: string, id: string, data: object) {
   await updateDoc(doc(getDb(), name, id), clean(data) as Record<string, unknown>);
+  await markEdited(name);
 }
 
 export async function removeOne(name: string, id: string) {
   await deleteDoc(doc(getDb(), name, id));
+  await markEdited(name);
 }
 
 /** Persist a new order after drag/arrow reordering. */
@@ -57,6 +78,7 @@ export async function saveOrder(name: string, ids: string[]) {
   const batch = writeBatch(getDb());
   ids.forEach((id, i) => batch.update(doc(getDb(), name, id), { order: i }));
   await batch.commit();
+  await markEdited(name);
 }
 
 export const newId = () => doc(collection(getDb(), "_")).id;
@@ -96,6 +118,7 @@ export async function importStarter() {
   localContent.services.forEach((s, i) => batch.set(doc(collection(db, "services")), clean({ ...s, order: i })));
   starterBlocked.forEach((b) => batch.set(doc(db, "blockedDates", b.date), clean(b)));
   await batch.commit();
+  await markEdited("site");
 }
 
 /** Everything the admin manages, as one JSON file (Firestore's own export needs the paid plan). */
@@ -106,10 +129,20 @@ export async function exportAll(): Promise<Blob> {
   return new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
 }
 
-export type PrivateConfig = { deployHook?: string; lastPublishAt?: unknown };
+export type PrivateConfig = {
+  deployHook?: string;
+  pendingEdits?: number;
+  lastEditAt?: { seconds: number } | null;
+  lastPublishAt?: { seconds: number } | null;
+};
 
 export const getPrivateConfig = () => getOne<PrivateConfig>("private", "config");
 export const savePrivateConfig = (c: PrivateConfig) => setDoc(doc(getDb(), "private", "config"), clean(c), { merge: true });
+
+/** Live view of the publish state for the admin header badge. */
+export function watchPublishState(cb: (c: PrivateConfig) => void): () => void {
+  return onSnapshot(doc(getDb(), "private", "config"), (snap) => cb((snap.data() as PrivateConfig) ?? {}), () => cb({}));
+}
 
 /** Rebuild the static site from Firestore via the hosting provider's deploy hook. */
 export async function publishSite(): Promise<"sent" | "no-hook"> {
@@ -117,6 +150,6 @@ export async function publishSite(): Promise<"sent" | "no-hook"> {
   if (!cfg?.deployHook) return "no-hook";
   // Deploy hooks don't send CORS headers; a no-cors POST still reaches them.
   await fetch(cfg.deployHook, { method: "POST", mode: "no-cors" });
-  await setDoc(doc(getDb(), "private", "config"), { lastPublishAt: serverTimestamp() }, { merge: true });
+  await setDoc(doc(getDb(), "private", "config"), { lastPublishAt: serverTimestamp(), pendingEdits: 0 }, { merge: true });
   return "sent";
 }

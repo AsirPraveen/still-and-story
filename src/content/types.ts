@@ -86,7 +86,10 @@ export type Settings = {
   announcement?: string;
   /** Fixed accent colour; empty means the golden-hour accent follows the visitor's time of day. */
   accent?: string;
+  /** Showreel: Cloudinary video public ID or a URL. Silent loop, ideally under 10 MB. */
   heroVideo?: string;
+  /** Optional vertical (9:16) cut of the showreel for phones. */
+  heroVideoMobile?: string;
   heroImages: Photo[];
   statement: string;
   about: { portrait: Photo; paragraphs: string[]; numbers: { value: number; suffix?: string; label: string }[] };

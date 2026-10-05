@@ -6,6 +6,7 @@ import { getPrivateConfig, getSettings, saveSettings, savePrivateConfig } from "
 import { localContent } from "@/content/site";
 import { Area, Button, Card, Field, PageHeader, StringList, Text, Toggle, useSaver } from "@/components/admin/ui";
 import { PhotoField, PhotoGrid } from "@/components/admin/PhotoPicker";
+import VideoField from "@/components/admin/VideoField";
 
 export default function SettingsPage() {
   const [s, setS] = useState<Settings | null>(null);
@@ -63,7 +64,10 @@ export default function SettingsPage() {
         </Card>
 
         <Card title="Homepage">
-          <Text label="Showreel video URL (optional)" value={s.heroVideo ?? ""} onChange={(v) => set("heroVideo", v)} hint="A short, silent MP4 loop under 4 MB. Leave empty to use the photo slideshow below." />
+          <VideoField label="Showreel (optional)" folder="site/showreel" value={s.heroVideo} onChange={(v) => set("heroVideo", v)} hint="10–20 s, silent, landscape. Replaces the photo slideshow. Cloudinary compresses it automatically." />
+          {s.heroVideo && (
+            <VideoField label="Vertical cut for phones (optional)" folder="site/showreel" value={s.heroVideoMobile} onChange={(v) => set("heroVideoMobile", v)} hint="9:16 version so phones don't crop the landscape reel." />
+          )}
           <Field label="Hero slideshow">
             <PhotoGrid folder="site/hero" photos={s.heroImages} onChange={(p) => set("heroImages", p)} />
           </Field>

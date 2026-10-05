@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { BlockedDate, Service, Settings } from "@/content/types";
 import { enquiryText, loadBlockedDates, sendEnquiry, whatsappLink, type Enquiry } from "@/lib/enquiry";
 import { today } from "@/lib/format";
+import { EVENTS, track } from "@/lib/track";
 import type { Prefill } from "@/components/QuoteEstimator";
 const BUDGETS = ["Under ₹25k", "₹25k – ₹75k", "₹75k – ₹1.5L", "₹1.5L +", "Not sure yet"];
 
@@ -64,6 +65,7 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
       const how = await sendEnquiry(e);
       if (how === "whatsapp") window.open(whatsappLink(settings.phone, enquiryText(e)), "_blank", "noopener");
       setStatus("sent");
+      track(EVENTS.enquirySent, { shootType: e.shootType, via: how });
     } catch {
       setStatus("error");
     }
@@ -83,6 +85,7 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
           <div className="rise mt-10 flex flex-wrap gap-3" style={{ ["--d" as string]: "150ms" }}>
             <a
               href={whatsappLink(settings.phone, enquiryText({}))}
+              onClick={() => track(EVENTS.whatsapp, { from: "enquire" })}
               target="_blank"
               rel="noopener"
               className="label flex items-center gap-2 rounded-full bg-paper px-5 py-3 !text-ink transition-transform hover:-translate-y-0.5"
@@ -104,7 +107,7 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
               </p>
               <p className="mt-6 text-paper/70">
                 Can&apos;t wait? Message me on{" "}
-                <a className="text-accent underline underline-offset-4" href={whatsappLink(settings.phone, enquiryText(last))} target="_blank" rel="noopener">
+                <a className="text-accent underline underline-offset-4" href={whatsappLink(settings.phone, enquiryText(last))} target="_blank" rel="noopener" onClick={() => track(EVENTS.whatsapp, { from: "thank-you" })}>
                   WhatsApp
                 </a>
                 .
@@ -146,7 +149,10 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
                 </label>
                 <label className="block">
                   <span className="label">Date</span>
-                  <input name="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={`${field} [color-scheme:dark]`} />
+                  <input name="date" type="date" value={date} onChange={(e) => {
+                      setDate(e.target.value);
+                      if (blocked?.has(e.target.value)) track(EVENTS.dateBooked);
+                    }} className={`${field} [color-scheme:dark]`} />
                   {datePast ? (
                     <span className="mt-2 block text-xs text-grease" role="status">
                       That date has already passed. Double-check it?
