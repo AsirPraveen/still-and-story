@@ -6,6 +6,7 @@ import Img from "@/components/Img";
 import { imgUrl, videoUrl } from "@/lib/img";
 import PlayPause from "@/components/PlayPause";
 import { useAutoplay } from "@/lib/useReducedMotion";
+import { T } from "@/components/T";
 
 export default function Hero({ settings }: { settings: Settings }) {
   const slides = settings.heroImages;
@@ -68,7 +69,7 @@ export default function Hero({ settings }: { settings: Settings }) {
       <div className="relative z-10 flex h-full flex-col justify-end px-4 pb-24 md:px-8 md:pb-10">
         <div className="hero-rise mb-6 flex items-center gap-3" style={{ ["--d" as string]: "0.6s" }}>
           <span className="h-px w-10 bg-accent" />
-          <span className="label !text-paper/80">Photography · Films · Stories</span>
+          <span className="label !text-paper/80"><T k="hero.kicker" /></span>
         </div>
 
         <h1 className="font-display font-light leading-[0.82] text-paper">
@@ -96,7 +97,7 @@ export default function Hero({ settings }: { settings: Settings }) {
           <div className="flex items-center justify-end gap-4">
           {moves && <PlayPause playing={playing} onToggle={toggle} label="slideshow" className="md:hidden" />}
           <a href="#statement" className="group flex items-center justify-end gap-3">
-            <span className="label !text-paper/80 group-hover:!text-paper">Scroll to develop</span>
+            <span className="label !text-paper/80 group-hover:!text-paper"><T k="hero.scroll" /></span>
             <span className="relative block h-10 w-px overflow-hidden bg-paper/20">
               <span className="absolute inset-x-0 top-0 h-1/2 animate-[scrollcue_2s_ease-in-out_infinite] bg-paper" />
             </span>

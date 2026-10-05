@@ -30,4 +30,6 @@ export const EVENTS = {
   lightboxOpen: "lightbox_open",
   photoShare: "photo_share",
   dateBooked: "date_already_booked",
+  payAdvance: "pay_advance_click",
+  reviewsClick: "google_reviews_click",
 } as const;

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Fraunces, Inter_Tight, JetBrains_Mono, Noto_Sans_Tamil } from "next/font/google";
 import "./globals.css";
 import { getContent } from "@/lib/content";
 
@@ -9,6 +9,8 @@ const fraunces = Fraunces({
   style: ["normal", "italic"],
 });
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
+// Tamil glyphs for the language toggle; not preloaded, so it only downloads when Tamil text renders.
+const tamil = Noto_Sans_Tamil({ subsets: ["tamil"], variable: "--font-tamil", preload: false });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", weight: ["400"] });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,7 +36,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${interTight.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: inline scripts set data-intro / lang on <html> before React hydrates.
+    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${interTight.variable} ${mono.variable} ${tamil.variable}`}>
       <body>{children}</body>
     </html>
   );

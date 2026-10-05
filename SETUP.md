@@ -42,7 +42,7 @@ Create every account **in the client's name**, and add yourself as a collaborato
    ```bash
    npx firebase-tools login
    npx firebase-tools use --add          # pick the project; replaces demo-still-and-story in .firebaserc
-   npx firebase-tools deploy --only firestore:rules
+   npx firebase-tools deploy --only firestore:rules   # again after every update to firestore.rules
    ```
 8. Open `/admin`, sign in, and press **Import starter content**. Then replace the samples with real work.
 
@@ -103,6 +103,13 @@ Prefer Google Analytics? Set `NEXT_PUBLIC_GA_ID` instead (needs a cookie notice)
 - **Install the admin on his phone:** open `yoursite.com/admin` → Chrome menu → *Add to Home screen* (Android) or Share → *Add to Home Screen* (iPhone). It opens full-screen like an app, with shortcuts to Enquiries and New gallery.
 - **Publishing:** the header shows how many saved changes aren't live yet ("3 changes not live yet"); pressing *Publish 3* rebuilds the site in 1–2 minutes. Enquiries, client galleries and availability never need publishing.
 - **Sharing a photo:** in any album, open a photo and tap *Share*. The link opens straight onto that frame.
+- **Album proofing:** in a client gallery, turn on *Album selection* and set how many photos to pick (e.g. 40). The client sees a counter, can leave a note on any photo ("crop tighter", "use as cover") and presses *Send my selection*. Picks then lock; you get an email (if Web3Forms is set up), the dashboard shows "Album selections received", and the gallery page lists every pick with its note. *Download list* gives a CSV for the album designer; *Reopen selection* unlocks it.
+- **Gallery PIN:** optional 4–6 digits per gallery. Send the link and the PIN in separate messages. The PIN is part of the database key, so a forwarded link alone opens nothing. Changing the PIN invalidates the old one.
+- **Booking advances (Razorpay):** create a *Payment Link* in the Razorpay dashboard for the agreed amount, paste it on the enquiry, and tap *Send payment link on WhatsApp*. Tick *Advance received* when it's paid (marks the enquiry Booked). Optionally put a reusable *Payment Page* link in Settings → Payments to show "Already booked? Pay your advance" by the enquiry form. Razorpay charges ~2% per payment; there is no monthly fee.
+- **Google reviews strip:** Settings → Payments & Google reviews. Enter the rating, review count and the profile link; the strip appears above the testimonials. Update the numbers every month or two (pulling them live needs Google's paid Places API).
+- **Journal:** Admin → Journal. Write wedding stories and planning tips; each post is its own page with Google-friendly metadata. In the story text: blank line = new paragraph, `## ` heading, `> ` quote, `[photo 2]` places the 2nd photo.
+- **City pages:** Admin → City pages. One page per city you want to be found in (e.g. "Wedding photographer in Chennai" at `/photography/wedding-photographer-in-chennai/`). Albums whose place matches the "Show albums from" words appear automatically. Linked from the footer and listed in the sitemap.
+- **Tamil / English:** the nav has a தமிழ் / EN switch for the site's interface text (menus, headings, buttons, form). Album stories and other text he types in the admin stay as written. **Have a native Tamil speaker proofread `src/lib/i18n.ts` before launch.**
 
 ## 6. Launch checklist
 

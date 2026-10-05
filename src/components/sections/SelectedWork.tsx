@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Album } from "@/content/types";
 import Img from "@/components/Img";
+import { T, TH } from "@/components/T";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -39,9 +40,9 @@ export default function SelectedWork({ albums }: { albums: Album[] }) {
       <div className="mx-auto max-w-[1400px]">
         <div className="mb-16 flex items-end justify-between gap-6 md:mb-24" data-reveal>
           <h2 className="rack font-display text-[clamp(44px,7vw,112px)] font-light leading-[0.9]">
-            Selected <em>work</em>
+            <TH k="work.title" />
           </h2>
-          <span className="label hidden md:block">02 — {albums.length} stories</span>
+          <span className="label hidden md:block"><T k="work.label" vars={{ n: albums.length }} /></span>
         </div>
 
         <div className="grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-12 md:gap-y-0">

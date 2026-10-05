@@ -1,4 +1,4 @@
-import type { Album, BlockedDate, Category, Content, Film, Photo, Service, Settings, Testimonial } from "./types";
+import type { Album, BlockedDate, Category, CityPage, Content, Film, Photo, Post, Service, Settings, Testimonial } from "./types";
 
 // PLACEHOLDER CONTENT. Every value here is a stand-in until the photographer's real
 // photos, words and prices arrive; later this file is replaced by Firestore reads.
@@ -146,4 +146,89 @@ albums[0].beforeAfter = {
   after: ph(1022, 0, "Final edit", [3, 2]),
 };
 
-export const localContent: Content = { settings, albums, films, testimonials, services };
+export const posts: Post[] = [
+  {
+    slug: "a-wedding-by-the-sea-mahabalipuram",
+    title: "A wedding by the sea: Anika and Rohan in Mahabalipuram",
+    excerpt: "Two days of salt air and marigolds, and how we planned the light around the tide.",
+    date: "2026-12-20",
+    city: "Mahabalipuram",
+    cover: ph(1011, 0, "Anika and Rohan on the shore", [3, 2]),
+    photos: [ph(1016, 0, "The mehendi under the casuarinas", [3, 2]), ph(1019, 1, "First look at golden hour", [4, 5]), ph(1022, 2, "The baraat on the beach road", [3, 2])],
+    body: `Anika and Rohan wanted a wedding that felt like a weekend with friends, not a production. So we planned around two things: the tide and the light.
+
+## Planning around the sun
+In December the light on the Coromandel coast turns gold around 4:45 pm and is gone by 5:40. We moved the first look to 5:05 and kept the couple portraits to fifteen minutes so they could get back to their guests.
+
+[photo 2]
+
+## The details that mattered
+Marigold strings from the family's own temple, a grandmother's silk sari reworked into the bride's dupatta, and a playlist the cousins argued about for weeks.
+
+> "We didn't want posed photos. We wanted to remember how it felt." — Anika
+
+[photo 1]
+
+If you are planning a beach wedding on the East Coast Road, book the first look for the last hour of sun and keep a plan B under cover: the wind picks up fast after dark.
+
+[photo 3]`,
+    published: true,
+  },
+  {
+    slug: "how-to-plan-a-pre-wedding-shoot-in-ooty",
+    title: "How to plan a pre-wedding shoot in Ooty",
+    excerpt: "Fog, tea gardens and the one hour of light worth getting up for.",
+    date: "2026-09-02",
+    city: "Ooty",
+    cover: ph(1018, 0, "Mist over the Nilgiris", [3, 2]),
+    photos: [ph(1036, 0, "A winding road through the tea estates", [3, 2]), ph(1043, 1, "The couple in the fog", [4, 5])],
+    body: `Ooty rewards early risers. Between 6:30 and 7:30 am the valley fills with soft fog that lifts in layers, and the tea estates are empty.
+
+## When to go
+September to November gives you fog and green slopes without the monsoon. Avoid long weekends: the viewpoints fill up by nine.
+
+[photo 1]
+
+## What to wear
+Layers in deep colours: rust, bottle green, mustard. They hold their own against the green and the grey.
+
+[photo 2]
+
+We usually plan two locations no more than twenty minutes apart, so the shoot stays relaxed and you are back for breakfast.`,
+    published: true,
+  },
+];
+
+export const cities: CityPage[] = [
+  {
+    slug: "wedding-photographer-in-chennai",
+    city: "Chennai",
+    headline: "Wedding photographer in Chennai",
+    intro: "Candid, story-led wedding photography and films across Chennai, from temple muhurthams at dawn to beach receptions on the East Coast Road.",
+    body: `I am based in Chennai and photograph weddings in every corner of the city: Mylapore temple ceremonies, hotel receptions in Guindy, and sangeets that run past midnight in Anna Nagar.
+
+## How I work
+A small team, no staged poses, and a full plan for the light and the rituals before the day. You get a private online gallery within two weeks and the film within six.
+
+## Popular venues I know well
+Temple weddings in Mylapore and Triplicane, beach venues along ECR, and the big hotel ballrooms in Guindy and Teynampet.`,
+    match: "Chennai, ECR, East Coast Road, Mahabalipuram",
+    cover: null,
+    published: true,
+  },
+  {
+    slug: "wedding-photographer-in-pondicherry",
+    city: "Pondicherry",
+    headline: "Wedding and portrait photographer in Pondicherry",
+    intro: "Destination weddings and portraits in Pondicherry's French Quarter, beaches and heritage villas.",
+    body: `Pondicherry is one of my favourite places to photograph: pastel walls, quiet streets in White Town and evening light off the Bay of Bengal.
+
+## Destination weddings
+I travel from Chennai the day before to scout the venue and plan around the light. Most couples here choose an intimate guest list and a long portrait session in the French Quarter.`,
+    match: "Pondicherry, Puducherry, Auroville",
+    cover: null,
+    published: true,
+  },
+];
+
+export const localContent: Content = { settings, albums, films, testimonials, services, posts, cities };

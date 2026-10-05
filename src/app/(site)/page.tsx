@@ -25,7 +25,7 @@ export default async function Home() {
       {films.length > 0 && <Films films={films} />}
       {albums.length > 0 && <ContactSheet albums={albums} categories={categories} />}
       <About settings={settings} />
-      {testimonials.length > 0 && <Testimonials items={testimonials} />}
+      {testimonials.length > 0 && <Testimonials items={testimonials} reviews={settings.reviews} />}
       {services.length > 0 && <Services services={services} />}
       <Enquire settings={settings} services={services} fallbackBlocked={blockedDates} />
       <Footer settings={settings} />

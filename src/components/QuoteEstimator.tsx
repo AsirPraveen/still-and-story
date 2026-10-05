@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { Service } from "@/content/types";
 import { inr } from "@/lib/format";
 import { EVENTS, track } from "@/lib/track";
+import { T, TH } from "@/components/T";
 
 export type Prefill = { shootType: string; message: string };
 
@@ -51,11 +52,11 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
   return (
     <div className="mt-20 grid gap-10 border border-line p-6 md:grid-cols-12 md:p-10" data-reveal>
       <div className="md:col-span-4">
-        <span className="label">Instant estimate</span>
+        <span className="label"><T k="est.label" /></span>
         <h3 className="mt-4 font-display text-3xl font-light leading-tight md:text-4xl">
-          What would <em>yours</em> cost?
+          <TH k="est.title" />
         </h3>
-        <p className="mt-4 text-sm leading-relaxed text-paper/70">A starting point, not a final quote. Every day is different, and I&apos;ll confirm the details with you.</p>
+        <p className="mt-4 text-sm leading-relaxed text-paper/70"><T k="est.text" /></p>
       </div>
 
       <div className="space-y-8 md:col-span-5">
@@ -79,7 +80,7 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
 
         <label className="block">
           <span className="flex justify-between">
-            <span className="label">Hours of coverage</span>
+            <span className="label"><T k="est.hours" /></span>
             <span className="font-mono text-sm tabular-nums">{hours} h</span>
           </span>
           <input
@@ -94,12 +95,12 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
             className="mt-3 w-full accent-[var(--accent)]"
           />
           <span className="label mt-1 block !text-[10px]">
-            {s.baseHours} h included · extra hours {inr(s.extraHourPrice)} each
+            <T k="est.included" vars={{ h: s.baseHours, p: inr(s.extraHourPrice) }} />
           </span>
         </label>
 
         <fieldset className="space-y-2">
-          <legend className="label mb-3">Add-ons</legend>
+          <legend className="label mb-3"><T k="est.addons" /></legend>
           {s.addOns.map((a) => (
             <label key={a.name} className="flex cursor-pointer items-center justify-between gap-4 border-b border-line py-2 text-sm">
               <span className="flex items-center gap-3">
@@ -122,14 +123,14 @@ export default function QuoteEstimator({ services }: { services: Service[] }) {
 
       <div className="flex flex-col justify-between gap-8 md:col-span-3 md:border-l md:border-line md:pl-8">
         <div>
-          <span className="label">Estimated total</span>
+          <span className="label"><T k="est.total" /></span>
           <p className="mt-2 font-display text-5xl font-light tabular-nums" aria-live="polite">
             {inr(total)}
           </p>
-          <p className="mt-2 text-xs text-smoke">Travel outside the city is quoted separately.</p>
+          <p className="mt-2 text-xs text-smoke"><T k="est.travel" /></p>
         </div>
         <button type="button" onClick={send} className="rounded-full bg-accent px-6 py-3.5 font-medium text-ink transition-transform hover:-translate-y-0.5">
-          Send this to me →
+          <T k="est.send" />
         </button>
       </div>
     </div>

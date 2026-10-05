@@ -1,5 +1,5 @@
 import "server-only";
-import type { Album, Content, Film, Service, Settings, Testimonial } from "@/content/types";
+import type { Album, CityPage, Content, Film, Post, Service, Settings, Testimonial } from "@/content/types";
 import { localContent } from "@/content/site";
 import { firebaseEnabled } from "./env";
 
@@ -56,11 +56,13 @@ async function fromFirestore(): Promise<Content | null> {
   const r = useAdmin ? await adminReader() : await webReader();
   const settings = await r.settings();
   if (!settings) return null; // nothing imported yet
-  const [albums, films, testimonials, services] = await Promise.all([
+  const [albums, films, testimonials, services, posts, cities] = await Promise.all([
     r.list<Album>("albums"),
     r.list<Film>("films"),
     r.list<Testimonial>("testimonials"),
     r.list<Service>("services"),
+    r.list<Post & { id: string }>("posts"),
+    r.list<CityPage & { id: string }>("cities"),
   ]);
   return {
     settings: { ...localContent.settings, ...settings },
@@ -68,6 +70,12 @@ async function fromFirestore(): Promise<Content | null> {
     films: films.sort(byOrder),
     testimonials: testimonials.sort(byOrder),
     services: services.sort(byOrder),
+    // Journal posts and city pages are keyed by their slug (the document ID).
+    posts: posts
+      .map((p) => ({ ...p, slug: p.id }))
+      .filter((p) => p.published !== false)
+      .sort((a, b) => b.date.localeCompare(a.date)),
+    cities: cities.map((c) => ({ ...c, slug: c.id })).filter((c) => c.published !== false),
   };
 }
 

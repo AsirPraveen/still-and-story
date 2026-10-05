@@ -5,6 +5,7 @@ import type { Film } from "@/content/types";
 import Img from "@/components/Img";
 import { youtubeId } from "@/lib/format";
 import { EVENTS, track } from "@/lib/track";
+import { T, TH } from "@/components/T";
 
 function useTimecode(running: boolean) {
   const [f, setF] = useState(0);
@@ -35,9 +36,9 @@ export default function Films({ films }: { films: Film[] }) {
       <div className="mx-auto max-w-[1400px]">
         <div className="mb-12 flex items-end justify-between gap-6 md:mb-16" data-reveal>
           <h2 className="rack font-display text-[clamp(44px,7vw,112px)] font-light leading-[0.9]">
-            In <em>motion</em>
+            <TH k="films.title" />
           </h2>
-          <span className="label hidden md:block">04 — Films</span>
+          <span className="label hidden md:block"><T k="films.label" /></span>
         </div>
 
         <div

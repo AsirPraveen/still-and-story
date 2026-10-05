@@ -15,8 +15,11 @@ export default function Gallery({ album }: { album: Album }) {
   useEffect(() => {
     const n = Number(new URLSearchParams(window.location.search).get("photo"));
     if (!Number.isInteger(n) || n < 1 || n > photos.length) return;
-    const raf = requestAnimationFrame(() => setOpen(n - 1));
-    return () => cancelAnimationFrame(raf);
+    let live = true;
+    Promise.resolve().then(() => live && setOpen(n - 1));
+    return () => {
+      live = false;
+    };
   }, [photos.length]);
 
   // Keep the address bar in step with the open photo, without adding history entries.

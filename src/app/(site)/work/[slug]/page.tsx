@@ -5,12 +5,13 @@ import { getContent } from "@/lib/content";
 import BeforeAfter from "@/components/BeforeAfter";
 import Img from "@/components/Img";
 import { imgUrl } from "@/lib/img";
+import { slugParams } from "@/lib/static-params";
 import Gallery from "@/components/Gallery";
 import Footer from "@/components/Footer";
 
 export async function generateStaticParams() {
   const { albums } = await getContent();
-  return albums.map((a) => ({ slug: a.slug }));
+  return slugParams(albums.map((a) => a.slug));
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {

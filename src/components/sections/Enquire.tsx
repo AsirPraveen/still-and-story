@@ -6,6 +6,8 @@ import { enquiryText, loadBlockedDates, sendEnquiry, whatsappLink, type Enquiry 
 import { today } from "@/lib/format";
 import { EVENTS, track } from "@/lib/track";
 import type { Prefill } from "@/components/QuoteEstimator";
+import { T, TH } from "@/components/T";
+import { useT } from "@/lib/i18n";
 const BUDGETS = ["Under ₹25k", "₹25k – ₹75k", "₹75k – ₹1.5L", "₹1.5L +", "Not sure yet"];
 
 const field =
@@ -14,6 +16,7 @@ const field =
 type Props = { settings: Settings; services: Service[]; fallbackBlocked: BlockedDate[] };
 
 export default function Enquire({ settings, services, fallbackBlocked }: Props) {
+  const t = useT();
   const types = [...services.map((s) => s.name), "Film only", "Something else"];
   const [shootType, setShootType] = useState(types[0]);
   const [message, setMessage] = useState("");
@@ -75,12 +78,12 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
     <section id="enquire" className="relative overflow-hidden px-4 py-32 md:px-8 md:py-48">
       <div className="mx-auto grid max-w-[1400px] gap-16 md:grid-cols-12 md:gap-6">
         <div className="md:col-span-5" data-reveal>
-          <span className="label">09 — Frame 36 of 36</span>
+          <span className="label"><T k="enq.label" /></span>
           <h2 className="rack mt-6 font-display text-[clamp(48px,7.5vw,128px)] font-light leading-[0.88]">
-            Tell me about <em>your day.</em>
+            <TH k="enq.title" />
           </h2>
           <p className="rise mt-8 max-w-sm leading-relaxed text-paper/70">
-            A few details help me reply with something useful. I answer every enquiry within a day, usually sooner.
+            <T k="enq.text" />
           </p>
           <div className="rise mt-10 flex flex-wrap gap-3" style={{ ["--d" as string]: "150ms" }}>
             <a
@@ -90,8 +93,19 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
               rel="noopener"
               className="label flex items-center gap-2 rounded-full bg-paper px-5 py-3 !text-ink transition-transform hover:-translate-y-0.5"
             >
-              WhatsApp me
+              <T k="enq.whatsapp" />
             </a>
+            {settings.paymentPageUrl && (
+              <a
+                href={settings.paymentPageUrl}
+                target="_blank"
+                rel="noopener"
+                onClick={() => track(EVENTS.payAdvance)}
+                className="label w-full pt-2 !text-paper/80 underline underline-offset-4 hover:!text-paper"
+              >
+                <T k="enq.advance" />
+              </a>
+            )}
             <a href={`mailto:${settings.email}`} className="label rounded-full border border-line px-5 py-3 !text-paper hover:border-paper/50">
               {settings.email}
             </a>
@@ -101,22 +115,20 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
         <div className="md:col-span-6 md:col-start-7">
           {status === "sent" ? (
             <div className="flex h-full flex-col justify-center border-l border-accent pl-6 md:pl-10" role="status">
-              <span className="label">Received</span>
+              <span className="label"><T k="enq.received" /></span>
               <p className="mt-4 font-display text-4xl font-light leading-tight md:text-5xl">
-                Thank you{last.name ? `, ${last.name.split(" ")[0]}` : ""}. I&apos;ll write back within a day.
+                <T k="enq.thanks" vars={{ name: last.name ? `, ${last.name.split(" ")[0]}` : "" }} />
               </p>
               <p className="mt-6 text-paper/70">
-                Can&apos;t wait? Message me on{" "}
                 <a className="text-accent underline underline-offset-4" href={whatsappLink(settings.phone, enquiryText(last))} target="_blank" rel="noopener" onClick={() => track(EVENTS.whatsapp, { from: "thank-you" })}>
-                  WhatsApp
+                  <T k="enq.cantwait" />
                 </a>
-                .
               </p>
             </div>
           ) : (
             <form onSubmit={onSubmit} onFocus={loadAvailability} onPointerDown={loadAvailability} className="space-y-8">
               <fieldset>
-                <legend className="label mb-4">What are we making?</legend>
+                <legend className="label mb-4"><T k="enq.making" /></legend>
                 <div className="flex flex-wrap gap-2">
                   {types.map((t) => (
                     <button
@@ -128,7 +140,7 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
                         shootType === t ? "border-accent bg-accent text-ink" : "border-line text-paper/80 hover:border-paper/40"
                       }`}
                     >
-                      {t}
+                      {t === "Film only" ? <T k="enq.film" /> : t === "Something else" ? <T k="enq.other" /> : t}
                     </button>
                   ))}
                 </div>
@@ -136,42 +148,42 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
 
               <div className="grid gap-8 md:grid-cols-2">
                 <label className="block">
-                  <span className="label">Your name *</span>
+                  <span className="label"><T k="enq.name" /></span>
                   <input name="name" required autoComplete="name" className={field} placeholder="Anika Rao" />
                 </label>
                 <label className="block">
-                  <span className="label">Phone / WhatsApp *</span>
+                  <span className="label"><T k="enq.phone" /></span>
                   <input name="phone" required type="tel" autoComplete="tel" inputMode="tel" className={field} placeholder="+91" />
                 </label>
                 <label className="block">
-                  <span className="label">Email</span>
+                  <span className="label"><T k="enq.email" /></span>
                   <input name="email" type="email" autoComplete="email" className={field} placeholder="you@example.com" />
                 </label>
                 <label className="block">
-                  <span className="label">Date</span>
+                  <span className="label"><T k="enq.date" /></span>
                   <input name="date" type="date" value={date} onChange={(e) => {
                       setDate(e.target.value);
                       if (blocked?.has(e.target.value)) track(EVENTS.dateBooked);
                     }} className={`${field} [color-scheme:dark]`} />
                   {datePast ? (
                     <span className="mt-2 block text-xs text-grease" role="status">
-                      That date has already passed. Double-check it?
+                      <T k="enq.past" />
                     </span>
                   ) : date && blocked && (
                     <span className={`mt-2 block text-xs ${dateTaken ? "text-grease" : "text-accent"}`} role="status">
-                      {dateTaken ? "That date is already booked. Send it anyway and I'll suggest options." : "Good news: that date is open."}
+                      <T k={dateTaken ? "enq.booked" : "enq.open"} />
                     </span>
                   )}
                 </label>
                 <label className="block">
-                  <span className="label">Location</span>
+                  <span className="label"><T k="enq.location" /></span>
                   <input name="location" className={field} placeholder="City or venue" />
                 </label>
                 <label className="block">
-                  <span className="label">Budget</span>
+                  <span className="label"><T k="enq.budget" /></span>
                   <select name="budget" defaultValue="" className={`${field} appearance-none`}>
                     <option value="" disabled>
-                      Choose a range
+                      {t("enq.range")}
                     </option>
                     {BUDGETS.map((b) => (
                       <option key={b} value={b} className="bg-ink">
@@ -183,7 +195,7 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
               </div>
 
               <label className="block">
-                <span className="label">Tell me a little about it</span>
+                <span className="label"><T k="enq.message" /></span>
                 <textarea name="message" rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} className={`${field} resize-none`} placeholder="Who, where, what matters most to you…" />
               </label>
 
@@ -192,20 +204,20 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
               <div className="flex flex-wrap items-center justify-between gap-6 pt-2">
                 <label className="flex max-w-xs items-start gap-3 text-xs leading-relaxed text-smoke">
                   <input type="checkbox" required className="mt-0.5 accent-[var(--accent)]" />
-                  I agree to be contacted about this enquiry. Details are used for nothing else.
+                  <T k="enq.consent" />
                 </label>
                 <button
                   type="submit"
                   disabled={status === "sending"}
                   className="group flex items-center gap-4 rounded-full bg-accent px-8 py-4 font-medium text-ink transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                 >
-                  {status === "sending" ? "Sending…" : "Send enquiry"}
+                  <T k={status === "sending" ? "enq.sending" : "enq.send"} />
                   <span className="transition-transform group-hover:translate-x-1">→</span>
                 </button>
               </div>
               {status === "error" && (
                 <p className="text-sm text-grease" role="alert">
-                  That didn&apos;t go through. Please try again or message me on WhatsApp.
+                  <T k="enq.error" />
                 </p>
               )}
             </form>

@@ -30,7 +30,7 @@ function clean<T>(v: T): T {
 }
 
 // Collections that only reach the live site after Publish (everything else is live instantly).
-const PUBLISHED = new Set(["site", "albums", "films", "testimonials", "services"]);
+const PUBLISHED = new Set(["site", "albums", "films", "testimonials", "services", "posts", "cities"]);
 
 /** Count an edit that is waiting for Publish (drives the "changes not live" badge). */
 async function markEdited(name: string) {
@@ -117,13 +117,15 @@ export async function importStarter() {
   localContent.testimonials.forEach((t, i) => batch.set(doc(collection(db, "testimonials")), clean({ ...t, order: i })));
   localContent.services.forEach((s, i) => batch.set(doc(collection(db, "services")), clean({ ...s, order: i })));
   starterBlocked.forEach((b) => batch.set(doc(db, "blockedDates", b.date), clean(b)));
+  localContent.posts.forEach((p) => batch.set(doc(db, "posts", p.slug), clean(p)));
+  localContent.cities.forEach((c) => batch.set(doc(db, "cities", c.slug), clean(c)));
   await batch.commit();
   await markEdited("site");
 }
 
 /** Everything the admin manages, as one JSON file (Firestore's own export needs the paid plan). */
 export async function exportAll(): Promise<Blob> {
-  const names = ["albums", "films", "testimonials", "services", "blockedDates", "inquiries", "galleries"];
+  const names = ["albums", "films", "testimonials", "services", "posts", "cities", "blockedDates", "inquiries", "galleries"];
   const out: Record<string, unknown> = { exportedAt: new Date().toISOString(), settings: await getSettings() };
   for (const n of names) out[n] = (await getDocs(collection(getDb(), n))).docs.map((d) => ({ id: d.id, ...d.data() }));
   return new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });

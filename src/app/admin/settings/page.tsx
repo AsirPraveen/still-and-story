@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Settings } from "@/content/types";
 import { getPrivateConfig, getSettings, saveSettings, savePrivateConfig } from "@/lib/admin-db";
 import { localContent } from "@/content/site";
-import { Area, Button, Card, Field, PageHeader, StringList, Text, Toggle, useSaver } from "@/components/admin/ui";
+import { Area, Button, Card, Field, Num, PageHeader, StringList, Text, Toggle, useSaver } from "@/components/admin/ui";
 import { PhotoField, PhotoGrid } from "@/components/admin/PhotoPicker";
 import VideoField from "@/components/admin/VideoField";
 
@@ -95,6 +95,20 @@ export default function SettingsPage() {
         <Card title="Instagram strip (footer)">
           <p className="text-xs text-smoke">Six hand-picked squares. Faster and lighter than an Instagram widget.</p>
           <PhotoGrid folder="site/instagram" photos={s.instagramPhotos ?? []} onChange={(p) => set("instagramPhotos", p)} />
+        </Card>
+
+        <Card title="Payments & Google reviews">
+          <Text
+            label="Advance payment page (optional)"
+            value={s.paymentPageUrl ?? ""}
+            onChange={(v) => set("paymentPageUrl", v.trim())}
+            hint="A Razorpay Payment Page link (Razorpay → Payment Pages). Shows “Already booked? Pay your advance” by the enquiry form. For per-booking amounts, use the payment link field on each enquiry."
+          />
+          <div className="grid grid-cols-2 gap-4">
+            <Num label="Google rating" value={s.reviews?.rating ?? 0} onChange={(v) => set("reviews", { rating: Math.min(5, Math.max(0, v)), count: s.reviews?.count ?? 0, url: s.reviews?.url ?? "" })} hint="e.g. 4.9 — leave 0 to hide" />
+            <Num label="Number of reviews" value={s.reviews?.count ?? 0} onChange={(v) => set("reviews", { rating: s.reviews?.rating ?? 0, count: Math.max(0, Math.round(v)), url: s.reviews?.url ?? "" })} />
+          </div>
+          <Text label="Google reviews link" value={s.reviews?.url ?? ""} onChange={(v) => set("reviews", { rating: s.reviews?.rating ?? 0, count: s.reviews?.count ?? 0, url: v.trim() })} hint="Google Business Profile → Ask for reviews / Share profile. Update the numbers now and then." />
         </Card>
 
         <Card title="Publishing">

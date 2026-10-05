@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Album } from "@/content/types";
 import Img from "@/components/Img";
+import { T, TH } from "@/components/T";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -40,9 +41,9 @@ export default function Stories({ albums }: { albums: Album[] }) {
     <section ref={section} id="stories" className="relative overflow-hidden bg-ink-2 py-24 md:flex md:h-[100svh] md:flex-col md:justify-center md:py-0">
       <div className="mb-10 flex items-end justify-between px-4 md:absolute md:inset-x-8 md:top-24 md:mb-0 md:px-0">
         <h2 className="font-display text-[clamp(44px,7vw,112px)] font-light leading-[0.9]">
-          The <em>stories</em>
+          <TH k="stories.title" />
         </h2>
-        <span className="label hidden md:block">03 — Keep scrolling</span>
+        <span className="label hidden md:block"><T k="stories.label" /></span>
       </div>
 
       <div
@@ -75,7 +76,7 @@ export default function Stories({ albums }: { albums: Album[] }) {
         ))}
         <div className="flex w-[40vw] shrink-0 items-center justify-center md:w-[30vw]">
           <Link href="#contact-sheet" className="font-display text-2xl italic text-paper/80 underline-offset-8 hover:underline md:text-3xl">
-            Every story →
+            <T k="stories.all" />
           </Link>
         </div>
       </div>

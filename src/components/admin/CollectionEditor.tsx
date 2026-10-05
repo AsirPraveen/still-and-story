@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import type { AddOn, Photo } from "@/content/types";
 import { imgUrl } from "@/lib/img";
-import { listCol, newId, removeOne, saveOne, saveOrder, type WithId } from "@/lib/admin-db";
-import { Area, Button, Card, Field, Num, PageHeader, StringList, Text, useSaver } from "./ui";
-import { PhotoField } from "./PhotoPicker";
+import { getOne, listCol, newId, removeOne, saveOne, saveOrder, slugify, type WithId } from "@/lib/admin-db";
+import { Area, Button, Card, Field, Num, PageHeader, StringList, Text, Toggle, useSaver, useToast } from "./ui";
+import { PhotoField, PhotoGrid } from "./PhotoPicker";
 
 export type FieldDef = {
   key: string;
   label: string;
-  kind: "text" | "area" | "number" | "photo" | "strings" | "addons";
+  kind: "text" | "area" | "longtext" | "number" | "date" | "toggle" | "photo" | "photos" | "strings" | "addons";
   hint?: string;
   placeholder?: string;
 };
@@ -44,6 +44,9 @@ export default function CollectionEditor({
   summary,
   thumb,
   folder,
+  slugKey,
+  titleKey = "title",
+  view,
 }: {
   collection: string;
   title: string;
@@ -53,11 +56,17 @@ export default function CollectionEditor({
   summary: (r: Row) => string;
   thumb?: (r: Row) => Photo | undefined;
   folder: string;
+  /** Key the document by a slug (from this field, or the title when empty) instead of a random ID. */
+  slugKey?: string;
+  titleKey?: string;
+  /** Public URL for a saved row, shown as a View link. */
+  view?: (r: Row) => string;
 }) {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [draft, setDraft] = useState<Row | null>(null);
   const { busy, run } = useSaver();
+  const toast = useToast();
 
   useEffect(() => {
     listCol<Row>(collection).then((r) => setRows(r as WithId<Row>[]));
@@ -68,21 +77,31 @@ export default function CollectionEditor({
     setDraft({ ...r });
   };
   const add = () => {
-    const r = { ...blank(), id: newId(), order: rows?.length ?? 0 } as Row;
+    // Slug-keyed rows get their real ID on first save (from the slug/title).
+    const r = { ...blank(), id: slugKey ? "" : newId(), order: rows?.length ?? 0 } as Row;
     setRows([...(rows ?? []), r]);
     edit(r);
   };
-  const save = () =>
-    draft &&
-    run(async () => {
-      await saveOne(collection, draft.id, draft);
-      setRows((rs) => rs?.map((x) => (x.id === draft.id ? draft : x)) ?? null);
+  const save = async () => {
+    if (!draft) return;
+    let id = draft.id;
+    if (slugKey) {
+      id = slugify(String(draft[slugKey] || draft[titleKey] || ""));
+      if (!id) return toast("Add a title first", "error");
+    }
+    const row = slugKey ? { ...draft, [slugKey]: id } : draft;
+    await run(async () => {
+      if (slugKey && id !== draft.id && (await getOne(collection, id))) throw new Error(`The link "${id}" is already used — change the slug`);
+      await saveOne(collection, id, row);
+      if (slugKey && draft.id && draft.id !== id) await removeOne(collection, draft.id);
+      setRows((rs) => rs?.map((x) => (x.id === draft.id ? { ...row, id } : x)) ?? null);
       setOpen(null);
     });
+  };
   const remove = (r: Row) => {
     if (!confirm(`Delete "${summary(r)}"?`)) return;
     run(async () => {
-      await removeOne(collection, r.id);
+      if (r.id) await removeOne(collection, r.id);
       setRows((rs) => rs?.filter((x) => x.id !== r.id) ?? null);
     }, "Deleted");
   };
@@ -93,7 +112,7 @@ export default function CollectionEditor({
     const next = [...rows];
     [next[i], next[j]] = [next[j], next[i]];
     setRows(next);
-    run(() => saveOrder(collection, next.map((r) => r.id)), "Order saved");
+    run(() => saveOrder(collection, next.map((r) => r.id).filter(Boolean)), "Order saved");
   };
 
   const input = (f: FieldDef) => {
@@ -105,6 +124,18 @@ export default function CollectionEditor({
         return <Text key={f.key} label={f.label} hint={f.hint} placeholder={f.placeholder} value={String(v ?? "")} onChange={set} />;
       case "area":
         return <Area key={f.key} label={f.label} hint={f.hint} placeholder={f.placeholder} value={String(v ?? "")} onChange={set} />;
+      case "longtext":
+        return <Area key={f.key} label={f.label} hint={f.hint} placeholder={f.placeholder} rows={16} value={String(v ?? "")} onChange={set} />;
+      case "date":
+        return <Text key={f.key} type="date" label={f.label} hint={f.hint} value={String(v ?? "")} onChange={set} />;
+      case "toggle":
+        return <Toggle key={f.key} label={f.label} hint={f.hint} checked={v !== false} onChange={set} />;
+      case "photos":
+        return (
+          <Field key={f.key} label={f.label} hint={f.hint}>
+            <PhotoGrid folder={folder} photos={(v as Photo[]) ?? []} onChange={set} />
+          </Field>
+        );
       case "number":
         return <Num key={f.key} label={f.label} hint={f.hint} value={Number(v ?? 0)} onChange={set} />;
       case "photo":
@@ -145,6 +176,11 @@ export default function CollectionEditor({
                   <button type="button" className="min-w-0 flex-1 truncate text-left" onClick={() => (open === r.id ? setOpen(null) : edit(r))}>
                     {summary(r) || "Untitled"}
                   </button>
+                  {view && r.id && (
+                    <a href={view(r)} target="_blank" rel="noopener" className="hidden text-sm text-smoke hover:text-paper sm:inline">
+                      View ↗
+                    </a>
+                  )}
                   <button type="button" className="text-sm text-accent" onClick={() => (open === r.id ? setOpen(null) : edit(r))}>
                     {open === r.id ? "Close" : "Edit"}
                   </button>

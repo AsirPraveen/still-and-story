@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Testimonial } from "@/content/types";
+import type { Settings, Testimonial } from "@/content/types";
 import Img from "@/components/Img";
 import PlayPause from "@/components/PlayPause";
 import { useAutoplay } from "@/lib/useReducedMotion";
+import { EVENTS, track } from "@/lib/track";
+import { T } from "@/components/T";
 
-export default function Testimonials({ items }: { items: Testimonial[] }) {
+export default function Testimonials({ items, reviews }: { items: Testimonial[]; reviews?: Settings["reviews"] }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false); // hover / focus
   const [playing, toggle] = useAutoplay(); // explicit pause button
@@ -37,7 +39,24 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
         </div>
 
         <div className="md:col-span-7 md:col-start-6">
-          <span className="label">07 — Kind words</span>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <span className="label"><T k="kind.label" /></span>
+            {reviews && reviews.rating > 0 && (
+              <a
+                href={reviews.url || undefined}
+                target="_blank"
+                rel="noopener"
+                onClick={() => track(EVENTS.reviewsClick)}
+                className="flex items-center gap-3 rounded-full border border-line px-4 py-2 text-sm text-paper/85 transition-colors hover:border-paper/40"
+              >
+                <span className="text-accent" aria-hidden>★★★★★</span>
+                <span>
+                  <span className="font-medium text-paper">{reviews.rating.toFixed(1)}</span> · {reviews.count} Google reviews
+                </span>
+                {reviews.url && <span aria-hidden>→</span>}
+              </a>
+            )}
+          </div>
           <div className="relative mt-8 grid">
             {items.map((t, n) => (
               <figure

@@ -6,7 +6,7 @@ import type { Album, ClientGallery, StoredEnquiry } from "@/content/types";
 import { exportAll, importStarter, isEmpty, listCol } from "@/lib/admin-db";
 import { Button, Card, PageHeader, useSaver } from "@/components/admin/ui";
 
-type Stats = { empty: boolean; newEnquiries: StoredEnquiry[]; total: number; albums: number; galleries: number };
+type Stats = { empty: boolean; newEnquiries: StoredEnquiry[]; total: number; albums: number; galleries: number; selections: ClientGallery[] };
 
 async function fetchStats(): Promise<Stats> {
   const [empty, enquiries, albums, galleries] = await Promise.all([
@@ -15,7 +15,7 @@ async function fetchStats(): Promise<Stats> {
     listCol<Album>("albums"),
     listCol<ClientGallery>("galleries"),
   ]);
-  return { empty, newEnquiries: enquiries.filter((e) => e.status === "New"), total: enquiries.length, albums: albums.length, galleries: galleries.length };
+  return { empty, newEnquiries: enquiries.filter((e) => e.status === "New"), total: enquiries.length, albums: albums.length, galleries: galleries.length, selections: galleries.filter((g) => (g.selectionLimit ?? 0) > 0 && g.submittedAt) };
 }
 
 export default function Dashboard() {
@@ -50,6 +50,21 @@ export default function Dashboard() {
               Import starter content
             </Button>
           </Card>
+        </div>
+      )}
+
+      {s.selections.length > 0 && (
+        <div className="mb-8 rounded-lg border border-accent/60 bg-accent/5 p-4">
+          <p className="font-medium text-accent">Album selections received</p>
+          <ul className="mt-2 space-y-1 text-sm">
+            {s.selections.map((g) => (
+              <li key={g.id}>
+                <Link href={`/admin/galleries/?id=${g.id}`} className="underline underline-offset-4">
+                  {g.clientName || g.title}: {g.favourites?.length ?? 0} photo{(g.favourites?.length ?? 0) === 1 ? "" : "s"} picked
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

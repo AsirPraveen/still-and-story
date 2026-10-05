@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { EVENTS, track } from "@/lib/track";
+import { LangToggle, T } from "@/components/T";
+import type { Key } from "@/lib/i18n";
 
-const LINKS = [
-  { href: "/#work", label: "Work" },
-  { href: "/#stories", label: "Stories" },
-  { href: "/#films", label: "Films" },
-  { href: "/#about", label: "About" },
+const LINKS: { href: string; k: Key }[] = [
+  { href: "/#work", k: "nav.work" },
+  { href: "/#stories", k: "nav.stories" },
+  { href: "/#films", k: "nav.films" },
+  { href: "/#about", k: "nav.about" },
+  { href: "/journal/", k: "nav.journal" },
 ];
 
 export default function Nav({ name, announcement }: { name: string; announcement?: string }) {
@@ -46,17 +49,18 @@ export default function Nav({ name, announcement }: { name: string; announcement
           <nav className="hidden items-center gap-10 md:flex" aria-label="Main">
             {LINKS.map((l) => (
               <Link key={l.href} href={l.href} className="label !text-paper/80 transition-colors hover:!text-paper">
-                {l.label}
+                <T k={l.k} />
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <LangToggle />
             <Link
               href="/#enquire"
               onClick={() => track(EVENTS.bookClick, { from: "nav" })}
               className="label hidden rounded-full border border-paper/40 px-5 py-2.5 !text-paper transition-colors hover:border-paper md:inline-block"
             >
-              Book a date
+              <T k="nav.book" />
             </Link>
             <button
               type="button"
@@ -65,7 +69,7 @@ export default function Nav({ name, announcement }: { name: string; announcement
               aria-controls="menu"
               onClick={() => setOpen((o) => !o)}
             >
-              {open ? "Close" : "Menu"}
+              <T k={open ? "nav.close" : "nav.menu"} />
             </button>
           </div>
         </div>
@@ -78,7 +82,7 @@ export default function Nav({ name, announcement }: { name: string; announcement
         }`}
       >
         <nav className="flex flex-col gap-2" aria-label="Mobile">
-          {[...LINKS, { href: "/#enquire", label: "Book a date" }].map((l, i) => (
+          {[...LINKS, { href: "/#enquire", k: "nav.book" as Key }].map((l, i) => (
             <Link
               key={l.href}
               href={l.href}
@@ -86,7 +90,7 @@ export default function Nav({ name, announcement }: { name: string; announcement
               className="flex items-baseline gap-4 border-b border-line py-3 font-display text-5xl tracking-tight text-paper"
             >
               <span className="label w-6">{String(i + 1).padStart(2, "0")}</span>
-              {l.label}
+              <T k={l.k} />
             </Link>
           ))}
         </nav>

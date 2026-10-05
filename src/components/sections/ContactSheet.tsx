@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Album, Category } from "@/content/types";
 import Img from "@/components/Img";
+import { T, TH } from "@/components/T";
+import type { Key } from "@/lib/i18n";
 
 // Signature 4: the work index as a film contact sheet; hover circles a frame in grease pencil.
 export default function ContactSheet({ albums, categories }: { albums: Album[]; categories: ("All" | Category)[] }) {
@@ -17,11 +19,11 @@ export default function ContactSheet({ albums, categories }: { albums: Album[]; 
         <div className="mb-10 grid gap-8 md:mb-14 md:grid-cols-12" data-reveal>
           <div className="md:col-span-7">
             <h2 className="rack font-display text-[clamp(44px,7vw,112px)] font-light leading-[0.9]">
-              The contact <em>sheet</em>
+              <TH k="sheet.title" />
             </h2>
           </div>
           <p className="rise text-sm leading-relaxed text-paper/70 md:col-span-4 md:col-start-9 md:self-end md:text-base">
-            Photographers used to circle their favourite frames in red pencil. These are mine. Pick one to see the whole roll.
+            <T k="sheet.text" />
           </p>
         </div>
 
@@ -37,7 +39,7 @@ export default function ContactSheet({ albums, categories }: { albums: Album[]; 
                 filter === c ? "border-accent !text-paper" : "border-line hover:border-paper/40 hover:!text-paper"
               }`}
             >
-              {c}
+              <T k={`cat.${c}` as Key} />
             </button>
           ))}
         </div>

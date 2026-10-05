@@ -19,6 +19,8 @@ service cloud.firestore {
     match /testimonials/{id}      { allow read: if true; allow write: if isAdmin(); }
     match /services/{id}          { allow read: if true; allow write: if isAdmin(); }
     match /blockedDates/{date}    { allow read: if true; allow write: if isAdmin(); }
+    match /posts/{slug}           { allow read: if true; allow write: if isAdmin(); }
+    match /cities/{slug}          { allow read: if true; allow write: if isAdmin(); }
 
     // Enquiry form: anyone may create one well-formed enquiry; only the admin can read them.
     match /inquiries/{id} {
@@ -46,11 +48,19 @@ service cloud.firestore {
       }
       allow get: if isAdmin() || open(resource.data);
       allow list, create, delete: if isAdmin();
+      // Clients may change their picks, notes and submit their album selection, nothing else.
+      // After submitting, everything locks until the photographer reopens the selection.
+      function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      function limit() { return resource.data.get('selectionLimit', 0); }
       allow update: if isAdmin() || (
         open(resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favourites'])
+        && resource.data.get('submittedAt', null) == null
+        && changed().hasOnly(['favourites', 'comments', 'submittedAt'])
         && request.resource.data.favourites is list
         && request.resource.data.favourites.size() <= 2000
+        && (limit() == 0 || request.resource.data.favourites.size() <= limit())
+        && (!changed().hasAny(['comments']) || (request.resource.data.comments is map && request.resource.data.comments.size() <= 500))
+        && (!changed().hasAny(['submittedAt']) || request.resource.data.submittedAt == request.time)
       );
     }
 

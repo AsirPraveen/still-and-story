@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { T } from "@/components/T";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -32,7 +33,7 @@ export default function Statement({ text }: { text: string }) {
     <section id="statement" className="px-4 py-32 md:px-8 md:py-48">
       <div className="mx-auto grid max-w-[1400px] gap-10 md:grid-cols-12">
         <div className="md:col-span-3">
-          <span className="label">01 — How I work</span>
+          <span className="label"><T k="statement.label" /></span>
         </div>
         {/* Screen readers get the sentence once; the word-by-word light-up is decorative. */}
         <p className="sr-only">{text}</p>

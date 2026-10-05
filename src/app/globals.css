@@ -21,9 +21,9 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-grease: var(--grease);
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-display: var(--font-fraunces), var(--font-tamil), Georgia, serif;
+  --font-sans: var(--font-inter-tight), var(--font-tamil), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), var(--font-tamil), ui-monospace, monospace;
   --ease-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Settings } from "@/content/types";
 import Img from "@/components/Img";
+import { T, TH } from "@/components/T";
 
 function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -55,9 +56,9 @@ export default function About({ settings }: { settings: Settings }) {
         </div>
 
         <div className="md:col-span-6 md:col-start-7 md:pt-16" data-reveal>
-          <span className="label !text-ink/60">06 — The person behind the camera</span>
+          <span className="label !text-ink/60"><T k="about.label" /></span>
           <h2 className="rack mt-6 font-display text-[clamp(40px,5.6vw,88px)] font-light leading-[0.95]">
-            I photograph the <em>in-between.</em>
+            <TH k="about.title" />
           </h2>
           <div className="mt-10 space-y-5 text-base leading-relaxed text-ink/80 md:text-lg">
             {about.paragraphs.map((p, i) => (

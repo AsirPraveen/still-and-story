@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { EVENTS, track } from "@/lib/track";
 import { whatsappLink, enquiryText } from "@/lib/enquiry";
+import { T } from "@/components/T";
 
 // Thumb-reach actions on phones: most enquiries start here.
 export default function MobileBar({ phone }: { phone: string }) {
@@ -15,10 +16,10 @@ export default function MobileBar({ phone }: { phone: string }) {
         onClick={() => track(EVENTS.whatsapp, { from: "mobile-bar" })}
         className="label flex h-12 items-center justify-center rounded-full border border-paper/20 bg-ink/80 !text-paper backdrop-blur-md"
       >
-        WhatsApp
+        <T k="bar.whatsapp" />
       </a>
       <Link href="/#enquire" onClick={() => track(EVENTS.bookClick, { from: "mobile-bar" })} className="label flex h-12 items-center justify-center rounded-full bg-accent !text-ink">
-        Book a date
+        <T k="bar.book" />
       </Link>
     </div>
   );

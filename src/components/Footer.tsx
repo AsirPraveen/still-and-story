@@ -1,15 +1,19 @@
 import type { Settings } from "@/content/types";
+import Link from "next/link";
+import { getContent } from "@/lib/content";
 import Img from "./Img";
 import LightNote from "./LightNote";
+import { T } from "@/components/T";
 
-export default function Footer({ settings }: { settings: Settings }) {
+export default async function Footer({ settings }: { settings: Settings }) {
+  const { cities, posts } = await getContent();
   const year = new Date().getFullYear();
   const instagram = settings.instagramPhotos ?? [];
   return (
     <footer className="border-t border-line px-4 pb-24 pt-20 md:px-8 md:pb-10">
       <div className="mx-auto max-w-[1400px]">
         <div className="flex items-end justify-between gap-6">
-          <span className="label">Follow the roll</span>
+          <span className="label"><T k="foot.follow" /></span>
           <a href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noopener" className="label !text-paper hover:text-accent">
             @{settings.instagram} →
           </a>
@@ -38,11 +42,25 @@ export default function Footer({ settings }: { settings: Settings }) {
 
         <div className="mt-12 grid gap-8 border-t border-line pt-8 md:grid-cols-4">
           <div className="space-y-2">
-            <span className="label">Studio</span>
-            <p className="text-paper/80">Based in {settings.city}, travelling across India</p>
+            <span className="label"><T k="foot.studio" /></span>
+            <p className="text-paper/80"><T k="foot.based" vars={{ city: settings.city }} /></p>
+            {cities.length > 0 && (
+              <p className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-smoke">
+                {cities.map((c) => (
+                  <Link key={c.slug} href={`/photography/${c.slug}/`} className="hover:text-paper">
+                    {c.city}
+                  </Link>
+                ))}
+                {posts.length > 0 && (
+                  <Link href="/journal/" className="hover:text-paper">
+                    Journal
+                  </Link>
+                )}
+              </p>
+            )}
           </div>
           <div className="space-y-2">
-            <span className="label">Say hello</span>
+            <span className="label"><T k="foot.hello" /></span>
             <p>
               <a href={`mailto:${settings.email}`} className="text-paper/80 hover:text-paper">
                 {settings.email}
@@ -50,7 +68,7 @@ export default function Footer({ settings }: { settings: Settings }) {
             </p>
           </div>
           <div className="space-y-2">
-            <span className="label">Elsewhere</span>
+            <span className="label"><T k="foot.elsewhere" /></span>
             <p className="flex gap-4 text-paper/80">
               <a href={`https://instagram.com/${settings.instagram}`} target="_blank" rel="noopener" className="hover:text-paper">
                 Instagram

@@ -1,6 +1,7 @@
 import type { Service } from "@/content/types";
 import { inr } from "@/lib/format";
 import QuoteEstimator from "@/components/QuoteEstimator";
+import { T, TH } from "@/components/T";
 
 export default function Services({ services }: { services: Service[] }) {
   return (
@@ -8,9 +9,9 @@ export default function Services({ services }: { services: Service[] }) {
       <div className="mx-auto max-w-[1400px]">
         <div className="mb-14 flex items-end justify-between gap-6 md:mb-20" data-reveal>
           <h2 className="rack font-display text-[clamp(44px,7vw,112px)] font-light leading-[0.9]">
-            Ways to work <em>together</em>
+            <TH k="services.title" />
           </h2>
-          <span className="label hidden md:block">08 — Services</span>
+          <span className="label hidden md:block"><T k="services.label" /></span>
         </div>
 
         <ol className="grid gap-px overflow-hidden rounded-sm bg-line md:grid-cols-3">
@@ -34,17 +35,17 @@ export default function Services({ services }: { services: Service[] }) {
               </ul>
               <div className="mt-auto flex items-end justify-between pt-12">
                 <div>
-                  <span className="label">From</span>
+                  <span className="label"><T k="services.from" /></span>
                   <p className="font-display text-3xl font-light">{inr(s.basePrice)}</p>
                 </div>
                 <a href="#enquire" className="label !text-paper underline-offset-4 group-hover:underline">
-                  Enquire →
+                  <T k="services.enquire" />
                 </a>
               </div>
             </li>
           ))}
         </ol>
-        <p className="mt-8 text-center text-sm text-smoke">Something different in mind? Every story is quoted on its own. Just ask.</p>
+        <p className="mt-8 text-center text-sm text-smoke"><T k="services.custom" /></p>
         <QuoteEstimator services={services} />
       </div>
     </section>
