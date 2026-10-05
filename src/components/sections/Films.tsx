@@ -56,8 +56,16 @@ export default function Films({ films }: { films: Film[] }) {
             <button type="button" className="group absolute inset-0 block h-full w-full text-left" onClick={() => setPlaying(true)} aria-label={`Play ${film.title}`}>
               <Img key={film.poster.src} photo={film.poster} sizes="100vw" className="h-full w-full object-cover transition-transform duration-[1600ms] ease-expo group-hover:scale-[1.03]" />
               <div className="absolute inset-0 bg-ink/30" />
-              {/* Camera HUD */}
-              <div className="absolute inset-3 font-mono text-[10px] tracking-[0.14em] text-paper/85 md:inset-6 md:text-[11px]">
+              <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-paper/60 backdrop-blur-sm transition-transform duration-500 ease-expo group-hover:scale-110 md:h-24 md:w-24">
+                <svg viewBox="0 0 24 24" className="ml-1 h-5 w-5 fill-paper md:h-7 md:w-7" aria-hidden>
+                  <path d="M7 4.5v15l13-7.5z" />
+                </svg>
+              </span>
+            </button>
+          )}
+          {/* Camera HUD: outside the button so its text isn't part of the button's name */}
+          {!playing && (
+              <div aria-hidden className="pointer-events-none absolute inset-3 font-mono text-[10px] tracking-[0.14em] text-paper/85 md:inset-6 md:text-[11px]">
                 <span className="absolute left-0 top-0 flex items-center gap-2">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-grease" /> REC
                 </span>
@@ -70,13 +78,7 @@ export default function Films({ films }: { films: Film[] }) {
                 <span className="absolute bottom-6 left-0 h-4 w-4 border-b border-l border-paper/50 md:bottom-8" />
                 <span className="absolute bottom-6 right-0 h-4 w-4 border-b border-r border-paper/50 md:bottom-8" />
               </div>
-              <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-paper/60 backdrop-blur-sm transition-transform duration-500 ease-expo group-hover:scale-110 md:h-24 md:w-24">
-                <svg viewBox="0 0 24 24" className="ml-1 h-5 w-5 fill-paper md:h-7 md:w-7" aria-hidden>
-                  <path d="M7 4.5v15l13-7.5z" />
-                </svg>
-              </span>
-            </button>
-          )}
+            )}
         </div>
 
         <div className="mt-4 flex items-baseline justify-between border-b border-line pb-4">

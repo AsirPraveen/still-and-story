@@ -5,6 +5,7 @@
 // Firebase is imported lazily so the public pages don't ship the SDK up front.
 
 import type { BlockedDate } from "@/content/types";
+import { firebaseEnabled } from "./env";
 
 export type Enquiry = {
   name: string;
@@ -35,8 +36,8 @@ export function enquiryText(e: Partial<Enquiry>) {
 }
 
 async function saveToInbox(e: Enquiry): Promise<boolean> {
-  const { firebaseEnabled, getDb } = await import("./firebase");
   if (!firebaseEnabled) return false;
+  const { getDb } = await import("./firebase");
   const { addDoc, collection, serverTimestamp } = await import("firebase/firestore");
   await addDoc(collection(getDb(), "inquiries"), { ...e, status: "New", createdAt: serverTimestamp() });
   return true;
@@ -67,8 +68,8 @@ export async function sendEnquiry(e: Enquiry): Promise<"sent" | "whatsapp"> {
 /** Dates the photographer has blocked, live from Firestore, else the build-time fallback. */
 export async function loadBlockedDates(fallback: BlockedDate[]): Promise<Set<string>> {
   try {
-    const { firebaseEnabled, getDb } = await import("./firebase");
     if (!firebaseEnabled) return new Set(fallback.map((d) => d.date));
+    const { getDb } = await import("./firebase");
     const { collection, getDocs } = await import("firebase/firestore");
     const snap = await getDocs(collection(getDb(), "blockedDates"));
     return new Set(snap.docs.map((d) => d.id));

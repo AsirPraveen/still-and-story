@@ -15,9 +15,10 @@ export default function Statement({ text }: { text: string }) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el.querySelectorAll("[data-w]"),
-        { opacity: 0.14 },
+        // Dim words start at a muted grey that still meets 3:1 contrast for large text.
+        { color: "#6f6a62" },
         {
-          opacity: 1,
+          color: "#efe9df",
           stagger: 0.08,
           ease: "none",
           scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true },
@@ -33,7 +34,9 @@ export default function Statement({ text }: { text: string }) {
         <div className="md:col-span-3">
           <span className="label">01 — How I work</span>
         </div>
-        <p ref={ref} className="font-display text-[clamp(30px,4.4vw,68px)] font-light leading-[1.08] tracking-[-0.02em] md:col-span-9">
+        {/* Screen readers get the sentence once; the word-by-word light-up is decorative. */}
+        <p className="sr-only">{text}</p>
+        <p ref={ref} aria-hidden className="font-display text-[clamp(30px,4.4vw,68px)] font-light leading-[1.08] tracking-[-0.02em] md:col-span-9">
           {text.split(" ").map((w, i) => (
             <span key={i} data-w className="inline-block pr-[0.25em]">
               {w}

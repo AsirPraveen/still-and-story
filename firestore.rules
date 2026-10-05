@@ -34,12 +34,21 @@ service cloud.firestore {
       allow read, update, delete: if isAdmin();
     }
 
-    // Client galleries: fetch by exact secret ID only (no listing). Clients may change favourites, nothing else.
+    // Client galleries: fetch by exact secret ID only (no listing), and only until the expiry date
+    // (yyyy-mm-dd, open through the end of that day). Clients may change favourites, nothing else.
     match /galleries/{id} {
-      allow get: if true;
+      function open(d) {
+        return !('expiresAt' in d) || d.expiresAt == ''
+          || request.time < timestamp.date(
+               int(d.expiresAt.split('-')[0]),
+               int(d.expiresAt.split('-')[1]),
+               int(d.expiresAt.split('-')[2])) + duration.value(1, 'd');
+      }
+      allow get: if isAdmin() || open(resource.data);
       allow list, create, delete: if isAdmin();
       allow update: if isAdmin() || (
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favourites'])
+        open(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['favourites'])
         && request.resource.data.favourites is list
         && request.resource.data.favourites.size() <= 2000
       );

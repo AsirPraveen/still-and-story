@@ -31,3 +31,15 @@ export function srcSet(photo: Photo, max = 2400): string {
     .map((w) => `${imgUrl(photo, w)} ${w}w`)
     .join(", ");
 }
+
+/** ~1 KB blurred preview shown behind a photo while it loads (null when the source can't make one). */
+export function placeholderUrl(photo: Photo): string | null {
+  const height = Math.max(1, Math.round((32 * photo.height) / photo.width));
+  if (photo.src.startsWith("picsum:")) {
+    const [id, query = ""] = photo.src.slice(7).split("?");
+    const gray = query.includes("grayscale") ? "&grayscale" : "";
+    return `https://picsum.photos/id/${id}/32/${height}?blur=2${gray}`;
+  }
+  if (photo.src.startsWith("http") || photo.src.startsWith("/") || photo.src.startsWith("data:")) return null;
+  return `https://res.cloudinary.com/${CLOUD}/image/upload/f_auto,q_1,w_32,e_blur:400/${photo.src}`;
+}

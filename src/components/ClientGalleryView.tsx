@@ -5,10 +5,11 @@ import { useSearchParams } from "next/navigation";
 import type { ClientGallery, Photo } from "@/content/types";
 import { downloadUrl } from "@/lib/img";
 import { today } from "@/lib/format";
+import { firebaseEnabled } from "@/lib/env";
 import Img from "./Img";
 import Lightbox from "./Lightbox";
 
-type State = { kind: "loading" } | { kind: "missing" } | { kind: "expired"; g: ClientGallery } | { kind: "ready"; g: ClientGallery };
+type State = { kind: "loading" } | { kind: "missing" } | { kind: "expired" } | { kind: "ready"; g: ClientGallery };
 
 export default function ClientGalleryView() {
   const id = useSearchParams().get("id") ?? "";
@@ -20,8 +21,8 @@ export default function ClientGalleryView() {
   useEffect(() => {
     let live = true;
     (async () => {
-      const { firebaseEnabled, getDb } = await import("@/lib/firebase");
       if (!id || !firebaseEnabled) return live && setState({ kind: "missing" });
+      const { getDb } = await import("@/lib/firebase");
       const { doc, getDoc } = await import("firebase/firestore");
       try {
         const snap = await getDoc(doc(getDb(), "galleries", id));
@@ -29,9 +30,10 @@ export default function ClientGalleryView() {
         if (!snap.exists()) return setState({ kind: "missing" });
         const data = snap.data() as Omit<ClientGallery, "id">;
         const g: ClientGallery = { ...data, favourites: data.favourites ?? [], id: snap.id };
-        setState(g.expiresAt && g.expiresAt < today() ? { kind: "expired", g } : { kind: "ready", g });
-      } catch {
-        if (live) setState({ kind: "missing" });
+        setState(g.expiresAt && g.expiresAt < today() ? { kind: "expired" } : { kind: "ready", g });
+      } catch (e) {
+        // Rules refuse expired galleries (and unknown links) with permission-denied.
+        if (live) setState({ kind: (e as { code?: string }).code === "permission-denied" ? "expired" : "missing" });
       }
     })();
     return () => {
@@ -80,9 +82,9 @@ export default function ClientGalleryView() {
   if (state.kind !== "ready")
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 bg-ink px-6 text-center">
-        <span className="label">{state.kind === "expired" ? "This gallery has expired" : "Gallery not found"}</span>
+        <span className="label">{state.kind === "expired" ? "This gallery has closed" : "Gallery not found"}</span>
         <p className="max-w-md font-display text-3xl font-light">
-          {state.kind === "expired" ? "Ask your photographer to reopen it — the photos are safe." : "Check the link you were sent, or ask your photographer for a new one."}
+          {state.kind === "expired" ? "It may have expired, or the link may be incomplete. Ask your photographer to reopen it — the photos are safe." : "Check the link you were sent, or ask your photographer for a new one."}
         </p>
       </div>
     );

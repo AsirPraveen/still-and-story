@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 import { gsap } from "gsap";
@@ -28,7 +28,9 @@ export default function Motion({ accent }: { accent?: string }) {
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document.documentElement.style.setProperty("--accent", accent || currentLight().accent);
-    if (reduce) return;
+    // Phones already scroll smoothly; skipping Lenis there saves per-frame work on slow CPUs.
+    const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    if (reduce || touch) return;
 
     const lenis = new Lenis({ lerp: 0.09, anchors: { offset: 0 } });
     lenis.on("scroll", ScrollTrigger.update);
@@ -44,8 +46,14 @@ export default function Motion({ accent }: { accent?: string }) {
   }, [accent]);
 
   // Reveal anything marked data-reveal once it enters the viewport.
+  const firstRoute = useRef(true);
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // On client-side navigation start at the top and re-measure scroll triggers.
+    // Not on first load: GSAP measures on its own, and a hash link (/#enquire) must keep its position.
+    const navigated = !firstRoute.current;
+    firstRoute.current = false;
+    if (navigated) window.scrollTo(0, 0);
+
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -57,15 +65,20 @@ export default function Motion({ accent }: { accent?: string }) {
       },
       { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
     );
-    const scan = () => document.querySelectorAll("[data-reveal]:not(.is-in)").forEach((n) => io.observe(n));
+    const root = document.getElementById("main") ?? document.body;
+    const scan = () => root.querySelectorAll("[data-reveal]:not(.is-in)").forEach((n) => io.observe(n));
     scan();
-    // Client sections (filters, carousels) mount new nodes later; watch for them too.
-    const mo = new MutationObserver(scan);
-    mo.observe(document.body, { childList: true, subtree: true });
-    const t = setTimeout(() => ScrollTrigger.refresh(), 300);
+    // Client sections (filters, galleries) mount new nodes later; rescan at most once per frame.
+    let pending = 0;
+    const mo = new MutationObserver(() => {
+      if (!pending) pending = requestAnimationFrame(() => ((pending = 0), scan()));
+    });
+    mo.observe(root, { childList: true, subtree: true });
+    const t = navigated ? setTimeout(() => ScrollTrigger.refresh(), 300) : undefined;
     return () => {
       io.disconnect();
       mo.disconnect();
+      cancelAnimationFrame(pending);
       clearTimeout(t);
     };
   }, [pathname]);

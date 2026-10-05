@@ -46,11 +46,28 @@ Create every account **in the client's name**, and add yourself as a collaborato
    ```
 8. Open `/admin`, sign in, and press **Import starter content**. Then replace the samples with real work.
 
+### 2b. Spam protection with App Check (do this before launch)
+
+The rules only check that an enquiry is well-formed. App Check also proves the request came from your website, which stops bots writing to Firestore directly. Follow this order; enforcing too early breaks the site.
+
+1. Create a key at [google.com/recaptcha/admin](https://www.google.com/recaptcha/admin): type **Score based (v3)**, domains = your domain and `*.pages.dev`.
+2. Firebase → **App Check → Apps** → your web app → **reCAPTCHA** → paste the **secret** key.
+3. Put the **site** key in `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` (Cloudflare env and `.env.local`) and redeploy.
+4. Firebase → **Project settings → Service accounts → Generate new private key**. Paste the whole JSON on one line into a Cloudflare **encrypted** variable named `FIREBASE_SERVICE_ACCOUNT`. Never commit it. The build then reads through the Admin SDK, which App Check doesn't block.
+5. Wait a day or two, until **App Check → Metrics** shows almost all Firestore requests as *verified*. Then press **Enforce** for Cloud Firestore.
+
 ## 3. Cloudinary (photo uploads)
 
 1. Sign up at [cloudinary.com](https://cloudinary.com) (free).
 2. **Settings → Upload → Add upload preset**: Signing mode **Unsigned**, Folder `still-and-story`. Turn on *Use filename* and *Unique filename*.
-3. Put the cloud name and preset name in `.env.local`.
+3. **Lock the preset down.** An unsigned preset name ends up in the site's JavaScript, so anyone who finds it could upload with it. In the same preset:
+   - **Allowed formats:** `jpg, png, webp`
+   - **Incoming transformation:** `c_limit,w_3000,h_3000`, so nothing larger than 3000 px is ever stored (the admin already resizes to 2560 px before uploading)
+   - **Overwrite:** off, so nobody can replace an existing photo
+   - **Settings → Security → Restricted media types:** tick *Raw* and *Video* uploads off
+   - Optionally, turn on **Moderation → Manual** so you approve anything unexpected
+   Cloudinary emails you when you near the free limits. Fully closing this gap needs signed uploads, which requires a small server function; that's not worth it at this scale.
+4. Put the cloud name and preset name in `.env.local`.
 
 Uploads are resized in the browser to 2560 px before sending, and camera EXIF (camera, lens, f-stop, shutter, ISO) is read automatically for the lightbox's "Behind the frame" panel.
 
@@ -76,7 +93,8 @@ Get a free access key at [web3forms.com](https://web3forms.com) using the photog
 - [ ] `firestore.rules` deployed with the photographer's email; a logged-out browser cannot open `/admin` data
 - [ ] Cloudinary preset is **unsigned + folder-locked**; Web3Forms key set; a test enquiry arrives by email and in the inbox
 - [ ] Publish button rebuilds the site (Cloudflare → Deployments shows a new build)
-- [ ] Tested on a real Android phone and iPhone; Lighthouse mobile 90+
+- [ ] Tested on a real Android phone and iPhone
+- [ ] [PageSpeed Insights](https://pagespeed.web.dev) on the **live** URL (not localhost: local runs are skewed by missing compression/CDN and by whatever else the machine is doing). Accessibility, Best Practices and SEO should be 100; for Performance, the real-user (field) data matters more than the lab score on an animation-heavy site
 - [ ] Google Search Console: add the domain, submit `/sitemap.xml`
 - [ ] Google Business Profile created and linked to the site
 - [ ] Cloudflare Web Analytics on (no cookie banner needed)

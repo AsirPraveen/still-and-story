@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BlockedDate, Service, Settings } from "@/content/types";
 import { enquiryText, loadBlockedDates, sendEnquiry, whatsappLink, type Enquiry } from "@/lib/enquiry";
 import { today } from "@/lib/format";
@@ -19,21 +19,25 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
   const [date, setDate] = useState("");
   const [blocked, setBlocked] = useState<Set<string> | null>(null);
 
-  // Signature-tier extras: availability check and quote-estimator prefill.
+  // Availability is fetched the first time the visitor touches the form, so the
+  // database SDK never loads for people who only browse the photos.
+  const requested = useRef(false);
+  const loadAvailability = () => {
+    if (requested.current) return;
+    requested.current = true;
+    loadBlockedDates(fallbackBlocked).then(setBlocked);
+  };
+
+  // Quote-estimator prefill.
   useEffect(() => {
-    let live = true;
-    loadBlockedDates(fallbackBlocked).then((b) => live && setBlocked(b));
     const onPrefill = (e: Event) => {
       const d = (e as CustomEvent<Prefill>).detail;
       setShootType(d.shootType);
       setMessage(d.message);
     };
     window.addEventListener("prefill-enquiry", onPrefill);
-    return () => {
-      live = false;
-      window.removeEventListener("prefill-enquiry", onPrefill);
-    };
-  }, [fallbackBlocked]);
+    return () => window.removeEventListener("prefill-enquiry", onPrefill);
+  }, []);
 
   const dateTaken = Boolean(date && blocked?.has(date));
   const datePast = Boolean(date && date < today()); // only evaluated once the visitor picks a date
@@ -107,7 +111,7 @@ export default function Enquire({ settings, services, fallbackBlocked }: Props) 
               </p>
             </div>
           ) : (
-            <form onSubmit={onSubmit} className="space-y-8" noValidate={false}>
+            <form onSubmit={onSubmit} onFocus={loadAvailability} onPointerDown={loadAvailability} className="space-y-8">
               <fieldset>
                 <legend className="label mb-4">What are we making?</legend>
                 <div className="flex flex-wrap gap-2">

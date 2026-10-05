@@ -3,16 +3,19 @@
 import { useEffect, useState } from "react";
 import type { Testimonial } from "@/content/types";
 import Img from "@/components/Img";
+import PlayPause from "@/components/PlayPause";
+import { useAutoplay } from "@/lib/useReducedMotion";
 
 export default function Testimonials({ items }: { items: Testimonial[] }) {
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(false); // hover / focus
+  const [playing, toggle] = useAutoplay(); // explicit pause button
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !playing) return;
     const t = setInterval(() => setI((n) => (n + 1) % items.length), 7000);
     return () => clearInterval(t);
-  }, [paused, items.length]);
+  }, [paused, playing, items.length]);
 
   return (
     <section
@@ -56,7 +59,9 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
               </figure>
             ))}
           </div>
-          <div className="mt-12 flex gap-2" role="tablist" aria-label="Choose testimonial">
+          <div className="mt-12 flex items-center gap-4">
+          <PlayPause playing={playing} onToggle={toggle} label="testimonials" />
+          <div className="flex gap-2" role="tablist" aria-label="Choose testimonial">
             {items.map((t, n) => (
               <button
                 key={t.name}
@@ -70,6 +75,7 @@ export default function Testimonials({ items }: { items: Testimonial[] }) {
                 <span className={`block h-px transition-all duration-500 ${n === i ? "w-14 bg-paper" : "w-7 bg-paper/30 group-hover:bg-paper/60"}`} />
               </button>
             ))}
+          </div>
           </div>
         </div>
       </div>

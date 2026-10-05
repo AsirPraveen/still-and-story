@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { GoogleAuthProvider, onAuthStateChanged, signInWithCredential, signInWithPopup, signInWithRedirect, signOut, type User } from "firebase/auth";
-import { ADMIN_EMAILS, firebaseEnabled, getAuthClient } from "@/lib/firebase";
+import { ADMIN_EMAILS, firebaseEnabled } from "@/lib/env";
+import { getAuthClient } from "@/lib/firebase-auth";
 import { publishSite } from "@/lib/admin-db";
 import { Button, ToastProvider, useToast } from "./ui";
 

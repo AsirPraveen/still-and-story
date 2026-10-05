@@ -7,7 +7,6 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
   style: ["normal", "italic"],
-  axes: ["SOFT", "opsz"],
 });
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", weight: ["400"] });

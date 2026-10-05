@@ -47,7 +47,7 @@ export default function ContactSheet({ albums, categories }: { albums: Album[]; 
             {shown.map((a) => {
               const n = albums.indexOf(a) + 1;
               return (
-                <li key={a.slug} data-reveal className="rise">
+                <li key={a.slug} data-reveal className={`rise ${a.featured ? "select" : ""}`}>
                   <Link href={`/work/${a.slug}/`} className="frame group relative block outline-none">
                     <div className="sprockets" />
                     <div className="relative aspect-[3/2] overflow-hidden bg-ink">

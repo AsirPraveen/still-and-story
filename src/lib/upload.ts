@@ -29,7 +29,9 @@ async function readExif(file: File): Promise<Exif | undefined> {
 
 /** Downscale in the browser so uploads stay small and free-tier credits last. */
 async function resize(file: File, maxEdge: number, quality: number): Promise<{ blob: Blob; width: number; height: number }> {
-  const bmp = await createImageBitmap(file);
+  const bmp = await createImageBitmap(file).catch(() => {
+    throw new Error("This browser can't read that photo (HEIC needs Safari) — export it as JPG and try again");
+  });
   const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
   const width = Math.round(bmp.width * scale);
   const height = Math.round(bmp.height * scale);
@@ -48,7 +50,17 @@ const toDataUrl = (b: Blob) =>
     r.readAsDataURL(b);
   });
 
+const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+const MAX_MB = 40;
+
+/** Reject anything that isn't a reasonable photo before it costs bandwidth or credits. */
+function check(file: File) {
+  if (!ALLOWED.includes(file.type)) throw new Error("Only JPG, PNG, WebP or HEIC photos can be uploaded");
+  if (file.size > MAX_MB * 1024 * 1024) throw new Error(`Photos must be under ${MAX_MB} MB`);
+}
+
 export async function uploadImage(file: File, folder: string): Promise<Photo> {
+  check(file);
   const exif = await readExif(file);
   const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
 
