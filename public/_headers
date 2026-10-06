@@ -1,4 +1,4 @@
-# Cloudflare Pages headers (also understood by Netlify).
+# Security and cache headers for Cloudflare Pages / Netlify. On Firebase Hosting the same headers live in firebase.json.
 /opengraph-image
   Content-Type: image/png
 

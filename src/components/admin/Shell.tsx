@@ -57,7 +57,7 @@ function PublishButton() {
           setBusy(true);
           try {
             const r = await publishSite();
-            toast(r === "sent" ? "Publishing — the live site updates in 1–2 minutes" : "Add the deploy hook in Settings first", r === "sent" ? "ok" : "error");
+            toast(r === "sent" ? "Publishing — the live site updates in about 3 minutes" : "Set up publishing in Settings → Publishing first", r === "sent" ? "ok" : "error");
           } catch (e) {
             toast((e as Error).message, "error");
           } finally {

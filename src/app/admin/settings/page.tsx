@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Settings } from "@/content/types";
-import { getPrivateConfig, getSettings, saveSettings, savePrivateConfig } from "@/lib/admin-db";
+import { getPrivateConfig, getSettings, saveSettings, savePrivateConfig, type PrivateConfig } from "@/lib/admin-db";
 import { localContent } from "@/content/site";
 import { Area, Button, Card, Field, Num, PageHeader, StringList, Text, Toggle, useSaver } from "@/components/admin/ui";
 import { PhotoField, PhotoGrid } from "@/components/admin/PhotoPicker";
@@ -10,12 +10,13 @@ import VideoField from "@/components/admin/VideoField";
 
 export default function SettingsPage() {
   const [s, setS] = useState<Settings | null>(null);
-  const [hook, setHook] = useState("");
+  const [pub, setPub] = useState<PrivateConfig>({});
+  const setP = (k: keyof PrivateConfig, v: string) => setPub((p) => ({ ...p, [k]: v }));
   const { busy, run } = useSaver();
 
   useEffect(() => {
     getSettings().then((d) => setS({ ...localContent.settings, ...(d ?? {}) }));
-    getPrivateConfig().then((c) => setHook(c?.deployHook ?? ""));
+    getPrivateConfig().then((c) => setPub(c ?? {}));
   }, []);
 
   if (!s) return <p className="text-smoke">Loading…</p>;
@@ -26,7 +27,12 @@ export default function SettingsPage() {
   const save = () =>
     run(async () => {
       await saveSettings({ ...s, phone: s.phone.replace(/\D/g, "") });
-      await savePrivateConfig({ deployHook: hook.trim() });
+      await savePrivateConfig({
+        githubRepo: (pub.githubRepo ?? "").trim(),
+        githubToken: (pub.githubToken ?? "").trim(),
+        githubBranch: (pub.githubBranch ?? "").trim(),
+        deployHook: (pub.deployHook ?? "").trim(),
+      });
     }, "Settings saved — press Publish to update the live site");
 
   return (
@@ -112,11 +118,29 @@ export default function SettingsPage() {
         </Card>
 
         <Card title="Publishing">
+          <p className="text-xs text-smoke">
+            The Publish button rebuilds the site on GitHub and deploys it to Firebase Hosting (about 3 minutes). These are stored privately: only admins can read them.
+          </p>
+          <Text label="GitHub repository" value={pub.githubRepo ?? ""} onChange={(v) => setP("githubRepo", v)} placeholder="owner/still-and-story" />
           <Text
-            label="Deploy hook URL"
-            value={hook}
-            onChange={setHook}
-            hint="From Cloudflare Pages → Settings → Builds → Deploy hooks. The Publish button calls it to rebuild the site. Stored privately."
+            label="GitHub token"
+            type="password"
+            value={pub.githubToken ?? ""}
+            onChange={(v) => setP("githubToken", v)}
+            placeholder="github_pat_…"
+            hint="Fine-grained token for this repository only, permission Actions: Read and write (see SETUP.md). Renew it before it expires."
+          />
+          <Text label="Branch" value={pub.githubBranch ?? ""} onChange={(v) => setP("githubBranch", v)} placeholder="main" />
+          {pub.githubRepo && (
+            <a className="text-sm text-accent underline underline-offset-4" href={`https://github.com/${pub.githubRepo.trim()}/actions/workflows/deploy.yml`} target="_blank" rel="noopener">
+              Watch deploys on GitHub ↗
+            </a>
+          )}
+          <Text
+            label="Deploy hook URL (other hosts only)"
+            value={pub.deployHook ?? ""}
+            onChange={(v) => setP("deployHook", v)}
+            hint="Only if the site is hosted on Cloudflare Pages or Netlify instead of Firebase. Leave empty otherwise."
           />
         </Card>
       </div>

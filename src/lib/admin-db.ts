@@ -132,6 +132,11 @@ export async function exportAll(): Promise<Blob> {
 }
 
 export type PrivateConfig = {
+  /** Firebase Hosting: the Publish button runs .github/workflows/deploy.yml through GitHub's API. */
+  githubRepo?: string; // "owner/repo"
+  githubToken?: string; // fine-grained token, this repo only, Actions: read & write
+  githubBranch?: string; // default "main"
+  /** Other hosts (Cloudflare Pages, Netlify): a deploy hook URL instead. */
   deployHook?: string;
   pendingEdits?: number;
   lastEditAt?: { seconds: number } | null;
@@ -146,12 +151,31 @@ export function watchPublishState(cb: (c: PrivateConfig) => void): () => void {
   return onSnapshot(doc(getDb(), "private", "config"), (snap) => cb((snap.data() as PrivateConfig) ?? {}), () => cb({}));
 }
 
-/** Rebuild the static site from Firestore via the hosting provider's deploy hook. */
+/** Rebuild the static site from Firestore and deploy it. */
 export async function publishSite(): Promise<"sent" | "no-hook"> {
   const cfg = await getPrivateConfig();
-  if (!cfg?.deployHook) return "no-hook";
-  // Deploy hooks don't send CORS headers; a no-cors POST still reaches them.
-  await fetch(cfg.deployHook, { method: "POST", mode: "no-cors" });
+  if (cfg?.githubRepo && cfg.githubToken) {
+    // Firebase Hosting has no deploy hooks, so start the GitHub Actions deploy workflow instead.
+    const res = await fetch(`https://api.github.com/repos/${cfg.githubRepo.trim()}/actions/workflows/deploy.yml/dispatches`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cfg.githubToken.trim()}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+      body: JSON.stringify({ ref: cfg.githubBranch?.trim() || "main" }),
+    });
+    if (res.status !== 204) {
+      const why =
+        res.status === 401
+          ? "the GitHub token is wrong or expired — make a new one (Settings → Publishing)"
+          : res.status === 403 || res.status === 404
+            ? "the token can't run workflows on that repository — check the repo name and that the token has Actions: Read and write"
+            : `GitHub answered ${res.status}`;
+      throw new Error(`Publish failed: ${why}.`);
+    }
+  } else if (cfg?.deployHook) {
+    // Deploy hooks don't send CORS headers; a no-cors POST still reaches them.
+    await fetch(cfg.deployHook, { method: "POST", mode: "no-cors" });
+  } else {
+    return "no-hook";
+  }
   await setDoc(doc(getDb(), "private", "config"), { lastPublishAt: serverTimestamp(), pendingEdits: 0 }, { merge: true });
   return "sent";
 }

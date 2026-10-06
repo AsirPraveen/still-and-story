@@ -1,0 +1,68 @@
+name: Deploy
+
+# Builds the site from Firestore and deploys it, plus the security rules, to Firebase.
+# Runs on every push to main, and when the admin presses "Publish" (workflow_dispatch via GitHub's API).
+# Setup: SETUP.md step 7 (repository variables + the FIREBASE_SERVICE_ACCOUNT secret).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false # queue publishes instead of cancelling one halfway
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Public web config (repository Variables) — safe to expose, security comes from the rules.
+      NEXT_PUBLIC_FIREBASE_API_KEY: ${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
+      NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
+      NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+      NEXT_PUBLIC_FIREBASE_APP_ID: ${{ vars.NEXT_PUBLIC_FIREBASE_APP_ID }}
+      NEXT_PUBLIC_ADMIN_EMAILS: ${{ vars.NEXT_PUBLIC_ADMIN_EMAILS }}
+      NEXT_PUBLIC_RECAPTCHA_SITE_KEY: ${{ vars.NEXT_PUBLIC_RECAPTCHA_SITE_KEY }}
+      NEXT_PUBLIC_CLOUDINARY_CLOUD: ${{ vars.NEXT_PUBLIC_CLOUDINARY_CLOUD }}
+      NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET: ${{ vars.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET }}
+      NEXT_PUBLIC_WEB3FORMS_KEY: ${{ vars.NEXT_PUBLIC_WEB3FORMS_KEY }}
+      NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.NEXT_PUBLIC_UMAMI_WEBSITE_ID }}
+      NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+      # Secret: lets the build read Firestore (Admin SDK) and the CLI deploy.
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      # Until SETUP.md step 7 is done, skip with a warning instead of failing every push.
+      - name: Check configuration
+        id: cfg
+        run: |
+          if [ -z "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" ] || [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "::warning::Deploy skipped: set the NEXT_PUBLIC_FIREBASE_* repository variables and the FIREBASE_SERVICE_ACCOUNT secret (SETUP.md step 7)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.cfg.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.cfg.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - if: steps.cfg.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.cfg.outputs.ready == 'true'
+        run: npm run lint
+      - name: Build from Firestore
+        if: steps.cfg.outputs.ready == 'true'
+        run: npm run build
+      - name: Deploy hosting and security rules
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          node node_modules/firebase-tools/lib/bin/firebase.js deploy \
+            --only hosting,firestore:rules \
+            --project "$NEXT_PUBLIC_FIREBASE_PROJECT_ID" \
+            --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"

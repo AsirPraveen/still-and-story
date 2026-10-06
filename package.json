@@ -9,7 +9,9 @@
     "lint": "node ./node_modules/eslint/bin/eslint.js",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "preview": "node scripts/serve-out.mjs",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs",
+    "firebase": "node ./node_modules/firebase-tools/lib/bin/firebase.js",
+    "deploy": "npm run build && node ./node_modules/firebase-tools/lib/bin/firebase.js deploy --only hosting,firestore:rules"
   },
   "dependencies": {
     "exifr": "^7.1.3",
