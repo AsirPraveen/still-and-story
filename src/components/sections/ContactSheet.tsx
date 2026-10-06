@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Album, Category } from "@/content/types";
 import Img from "@/components/Img";
+import { GreasePencil } from "@/kit";
 import { T, TH } from "@/components/T";
 import type { Key } from "@/lib/i18n";
 
@@ -59,16 +60,7 @@ export default function ContactSheet({ albums, categories }: { albums: Album[]; 
                         max={800}
                         className="h-full w-full object-cover opacity-80 grayscale-[35%] transition duration-700 ease-expo group-hover:opacity-100 group-hover:grayscale-0"
                       />
-                      <svg className="grease pointer-events-none absolute -inset-1 h-[calc(100%+8px)] w-[calc(100%+8px)]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-                        <path
-                          d="M18 58 C10 22, 80 6, 92 40 C100 74, 40 98, 14 76 C4 66, 12 44, 34 34"
-                          pathLength={1}
-                          fill="none"
-                          stroke="var(--grease)"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                        />
-                      </svg>
+                      <GreasePencil className="absolute -inset-1 h-[calc(100%+8px)] w-[calc(100%+8px)]" />
                     </div>
                     <div className="sprockets" />
                     <div className="flex items-baseline justify-between px-1 pb-1 font-mono text-[10px] tracking-[0.12em] text-[#d98a3a]/90">

@@ -4,7 +4,8 @@
 import { copyFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 
-const OUT = new URL("../out/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+// Same folder the build wrote to: NEXT_DIST_DIR for test builds, otherwise out/.
+const OUT = new URL(`../${process.env.NEXT_DIST_DIR || "out"}/`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 let copied = 0;
 
 function walk(dir) {

@@ -143,6 +143,22 @@ NEXT_PUBLIC_ADMIN_EMAILS=owner@example.com
 
 `/admin` then shows an **Emulator: sign in as test admin** button. Uploads are stored inline (small) instead of in Cloudinary. The Emulator UI at http://127.0.0.1:4000 shows the data.
 
+## 8. Automated tests and CI
+
+```bash
+npm run test:e2e        # builds into .e2e-out, starts the Firebase emulators, runs Playwright
+npm run preview         # serve the last `npm run build` (out/) on http://localhost:4173
+```
+
+- 26 end-to-end tests in `tests/e2e/`: the public site (every scene, intro, pause control, estimator, contact sheet, album deep links, before/after, journal, city pages, Tamil, phone bar, sitemap/robots, 404), enquiries and availability, the admin (import, edit, publish badge, payment links, journal), client galleries (proofing, PIN, expiry) and the **security rules**, attacked directly through the Firestore API as an anonymous visitor.
+- Tests use a copy of the rules with a test admin (`owner@example.com`), generated at run time, so the real `firestore.rules` never contains a test account. They never send real emails or analytics.
+- Locally they use your installed Chrome (no browser download). Needs Java 11+ for the Firestore emulator.
+- **GitHub Actions** (`.github/workflows/ci.yml`) runs lint, build, typecheck and the full test suite on every push and pull request. A red ✗ on a commit means something broke; the test report is attached to the run.
+
+## 9. Reusable kit
+
+`src/kit/` holds the signature effects (aperture intro, develop reveal, rack focus, frame counter, grease-pencil contact sheet, golden-hour accent, grain) with no ties to this site. See `src/kit/README.md` to drop them into the next project.
+
 ## Where things live
 
 | What | Where |

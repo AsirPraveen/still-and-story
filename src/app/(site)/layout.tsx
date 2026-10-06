@@ -1,8 +1,7 @@
 import { getContent } from "@/lib/content";
 import Motion from "@/components/Motion";
-import Intro from "@/components/Intro";
 import Nav from "@/components/Nav";
-import FrameCounter from "@/components/FrameCounter";
+import { ApertureIntro, FrameCounter } from "@/kit";
 import MobileBar from "@/components/MobileBar";
 import Analytics from "@/components/Analytics";
 
@@ -26,7 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
         Skip to content
       </a>
-      <Intro name={settings.name} />
+      <ApertureIntro title={settings.name} />
       <Nav name={settings.name} announcement={settings.announcement} />
       <main id="main">{children}</main>
       <FrameCounter />

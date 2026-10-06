@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { currentLight } from "./Motion";
+import { currentLight } from "@/kit";
 
 const noop = () => () => {};
 

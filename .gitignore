@@ -44,3 +44,9 @@ next-env.d.ts
 # firebase
 *-debug.log
 .firebase/
+
+# tests
+.e2e-out/
+test-results/
+playwright-report/
+tests/.firestore.e2e.rules
