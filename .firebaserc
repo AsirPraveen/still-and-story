@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "demo-still-and-story"
-  }
+    "default": "still-and-story-5bc8d",
+    "staging": "still-and-story-5bc8d"
+  },
+  "targets": {},
+  "etags": {}
 }
